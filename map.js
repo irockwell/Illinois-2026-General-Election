@@ -213,7 +213,7 @@
     var z = map.getZoom(), min = z < 9.75 ? 60 : z < 10.75 ? 20 : z < 11.75 ? 6 : 0;
     var bounds = map.getBounds().pad(0.2), boxes = [];
     placeMarkers.forEach(function (p) {
-      var on = !p.hidden && p.room*256*Math.pow(2,z)/360 >= Math.max(p.name.length*7+6,p.name.length*8+8) && z < 14.5 && (z>=9.75 || p.a>=(z<7?220:z<8?95:40)) && p.a >= min && bounds.contains(p.m.getLatLng());
+      var on = p.room*256*Math.pow(2,z)/360 >= Math.max(p.name.length*7+6,p.name.length*8+8) && z < 14.5 && (z>=9.75 || p.a>=(z<7?220:z<8?95:40)) && p.a >= min && bounds.contains(p.m.getLatLng());
       if (on) {
         var pt = map.latLngToContainerPoint(p.m.getLatLng()), name = p.m.options.icon.options.html;
         var w = (name.length - 13) * 6.4 + 8, h = 16;  // minus the <span></span> wrapper
@@ -367,7 +367,7 @@
   var OFF = { weight: 0, opacity: 0, fill: false };
   var COUNTY_OF_BORDER={}, COUNTY_NAMES=[];
   var anyOn = function (ids) { return ids.some(function (id) { return activeCounties[id]; }); };
-  var labelMarkers = { munis: {}, wards: {}, cas: {}, counties: [], cd: [] }, inRace = { munis: {}, wards: {}, cas: {} };
+  var labelMarkers = { wards: {}, cas: {}, counties: [], cd: [] }, inRace = { munis: {}, wards: {}, cas: {} };
 
   function labelMarker(latlng, text, cls) {
     return L.marker(latlng, { pane: "labels", interactive: false, keyboard: false,
@@ -403,11 +403,7 @@
     outline.cd = lineLayer(b.cd, { color: "#1a1a2e", weight: 1.5, opacity: 0.7, fill: false });
     outline.sd = lineLayer(b.sd, { color: "#1a1a2e", weight: 1.5, opacity: 0.7, fill: false });
     outline.hd = lineLayer(b.hd, { color: "#1a1a2e", weight: 1.5, opacity: 0.7, fill: false });
-    // Name labels: municipalities at their place point, wards at their label point,
-    // community areas at the middle of their outline, counties at March's positions
-    (b.places || []).forEach(function (p) {
-      if (p.n !== "Chicago") labelMarkers.munis[p.n] = labelMarker([p.lat, p.lng], p.n, "muni-label");
-    });
+    // Municipal boundaries share the regular clickable place names.
     b.wards.features.forEach(function (f) {
       if (f.properties.label_lat != null)
         labelMarkers.wards[f.properties.n] = labelMarker([f.properties.label_lat, f.properties.label_lon], "Ward " + f.properties.n, "muni-label");
@@ -448,18 +444,14 @@
 
   function updateLabels() {
     var z = map.getZoom(), near = z >= 12;
-    var groups = { munis: "ov-munis", wards: "ov-wards", cas: "ov-cas" }, hidePlace = {};
+    var groups = { wards: "ov-wards", cas: "ov-cas" };
     Object.keys(groups).forEach(function (g) {
       var on = document.getElementById(groups[g]).checked;
       Object.keys(labelMarkers[g]).forEach(function (name) {
         var m = labelMarkers[g][name], show = on && near && inRace[g][name];
         if (show && !map.hasLayer(m)) m.addTo(map); else if (!show && map.hasLayer(m)) map.removeLayer(m);
-        if (show && g === "munis") hidePlace[name] = true;
       });
     });
-    // While a municipality's own label shows, skip its place name so the name isn't doubled
-    placeMarkers.forEach(function (p) { p.hidden = !!hidePlace[p.name]; });
-    updatePlaces();
     // District numbers in the U.S. House all-districts view (districts with results only);
     // county names give way there, as county borders do
     var cdAll = !!(contest && contest.id === "cd-all"), withResults = {};
