@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Illinois General Election 2026</title>
+<meta name="description" content="Precinct-level results for the November 3, 2026 general election across 102 Illinois counties.">
+<style>/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+.lvml {
+	behavior: url(#default#VML);
+	display: inline-block;
+	position: absolute;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-control-layers-toggle {
+	background-image: url(images/layers.png);
+	width: 36px;
+	height: 36px;
+	}
+.leaflet-retina .leaflet-control-layers-toggle {
+	background-image: url(images/layers-2x.png);
+	background-size: 26px 26px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+/* Default icon URLs */
+.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
+	background-image: url(images/marker-icon.png);
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+</style>
+<style>
+  :root {
+    --bg: #ffffff; --ink: #1a1a2e; --muted: #667; --line: #e4e4ea; --panel-shadow: 0 2px 12px rgba(0,0,0,.18);
+    --chip: #f2f2f6; --accent: #1a1a2e; --map-bg: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1c1d24; --ink: #ececf1; --muted: #a0a2ad; --line: #33353f; --chip: #2a2c35;
+      --accent: #ececf1; --map-bg: #15161b; --panel-shadow: 0 2px 12px rgba(0,0,0,.5);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1c1d24; --ink: #ececf1; --muted: #a0a2ad; --line: #33353f; --chip: #2a2c35;
+    --accent: #ececf1; --map-bg: #15161b; --panel-shadow: 0 2px 12px rgba(0,0,0,.5);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--map-bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #map { position: absolute; inset: 0; background: var(--map-bg); }
+  .panel { position: absolute; z-index: 1000; background: var(--bg); color: var(--ink);
+    box-shadow: var(--panel-shadow); border-radius: 8px; font-size: 12px; }
+
+  /* Left column: controls on top, results at the bottom. The results box takes whatever height
+     is left and scrolls inside itself, so it never covers the controls. */
+  #leftcol { position: absolute; top: 10px; left: 10px; bottom: 10px; width: 270px; z-index: 1000;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px; pointer-events: none; }
+  #leftcol > .panel { position: relative; pointer-events: auto; }
+  #controls { flex: 0 0 auto; max-height: calc(100% - 120px); overflow-y: auto; padding: 12px 14px; }
+  #controls h1 { font-size: 15px; line-height: 1.25; }
+  #controls .sub { color: var(--muted); font-size: 11px; margin: 2px 0 8px; }
+  .section { padding: 8px 0; border-top: 1px solid var(--line); }
+  .section > .label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--muted); margin-bottom: 5px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 4px; }
+  .btn { border: 1.5px solid var(--accent); background: var(--bg); color: var(--ink); border-radius: 4px;
+    padding: 3px 7px; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .btn.active { background: var(--accent); color: var(--bg); }
+  select { width: 100%; font-size: 12px; padding: 4px; margin-top: 4px; border-radius: 4px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  select.active { border: 1.5px solid var(--accent); font-weight: 600; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
+  .checks label { display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
+  .linkbtn { background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 11px; }
+  .section > .label .linkbtn { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 4px; }
+  .stack { display: flex; flex-direction: column; gap: 2px; }
+  .stack label { display: flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
+  /* Municipality, ward and community area names, and county names: as on the March map */
+  .muni-label { background: none; border: none; box-shadow: none; padding: 0; white-space: nowrap;
+    color: #1a1a2e; font-size: 11px; font-weight: 700;
+    text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff, 0 -1px 0 #fff, 0 1px 0 #fff,
+                 -1px 0 0 #fff, 1px 0 0 #fff, -2px 0 0 #fff, 2px 0 0 #fff, 0 -2px 0 #fff, 0 2px 0 #fff; }
+  .muni-label::before { display: none; }
+  div.muni-label span { position: absolute; transform: translate(-50%, -50%); }
+  .district-label span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
+    color: #1a1a2e; font-size: 13px; font-weight: 800; letter-spacing: .02em;
+    text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff,
+                 0 -1px 0 #fff, 0 1px 0 #fff, -1px 0 0 #fff, 1px 0 0 #fff, 0 0 4px #fff; }
+  .county-label { background: none !important; border: none !important; box-shadow: none !important;
+    width: 0 !important; height: 0 !important; overflow: visible !important; }
+  .county-label span { display: inline-block; width: max-content; transform: translate(-50%, -50%);
+    color: #1a1a2e; font-weight: 800; font-style: italic; white-space: nowrap; pointer-events: none;
+    text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff,
+                 0 -1px 0 #fff, 0 1px 0 #fff, -1px 0 0 #fff, 1px 0 0 #fff; }
+
+  #results { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 12px 14px; }
+  #results h2 { font-size: 13px; margin-bottom: 6px; }
+  .cand { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 6px; align-items: center; padding: 2px 0; }
+  .cand .sw { width: 12px; height: 12px; border-radius: 2px; }
+  .cand .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cand .pt { color: var(--muted); font-size: 10px; }
+  .cand .v { text-align: right; font-variant-numeric: tabular-nums; }
+  .cand .pc { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 42px; }
+  .note { color: var(--muted); font-size: 10.5px; margin-top: 6px; line-height: 1.35; }
+  .legend-row { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+  .legend-row .ramp { display: flex; }
+  .legend-row .ramp span, .legend-scale span { width: 32px; white-space: nowrap; }
+  .legend-row .ramp span { height: 10px; }
+  .legend-scale { display: flex; color: var(--muted); font-size: 9.5px; margin-top: 2px; }
+  .legend-scale span { text-align: center; }
+
+  #info { top: 10px; right: 10px; width: 260px; padding: 10px 12px; display: none; }
+  #info h3 { font-size: 13px; }
+  #info .meta { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+  #info .pin { float: right; color: var(--muted); font-size: 10px; }
+  #info table { width: 100%; border-collapse: collapse; }
+  #info td { padding: 2px 0; font-variant-numeric: tabular-nums; }
+  #info td.r { text-align: right; padding-left: 10px; white-space: nowrap; }
+  #info .bar { height: 4px; border-radius: 2px; margin-top: 1px; }
+
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    z-index: 2000; background: var(--map-bg); color: var(--muted); font-size: 14px; }
+  .leaflet-container { background: var(--map-bg); font: inherit; }
+  /* Map text always sits on the light basemap, so it uses one fixed style in both themes:
+     dark text with a single soft white halo. */
+  .lbl { background: none; border: 0; box-shadow: none; color: #1f2330; font-size: 10px; font-weight: 600;
+    text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 2px #fff; }
+  .lbl:before { display: none; }
+  .place { background: none; border: 0; }
+  .place span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
+    font-size: 11px; font-weight: 600; color: #1f2330; letter-spacing: .01em;
+    text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
+  .place.big span { font-size: 14px; font-weight: 700; }
+  #toggle { display: none; }
+
+  @media (max-width: 640px) {
+    #leftcol { display: contents; }
+    #leftcol > .panel { position: absolute; }
+    #controls { left: 0; top: 0; width: 100%; border-radius: 0 0 8px 8px; max-height: 55vh; padding: 10px 16px; }
+    #controls.collapsed .body { display: none; }
+    #toggle { display: inline-block; float: right; }
+    #results { left: 0; right: 0; bottom: 0; width: 100%; border-radius: 8px 8px 0 0; max-height: 34vh; padding: 10px 16px; }
+    #info { left: 16px; right: 16px; width: auto; top: auto; bottom: 36vh; }
+  }
+details{margin:8px 0 2px}summary{cursor:pointer;font-weight:600}details p{margin:7px 0;line-height:1.45}details a{color:inherit}#counties{max-height:145px;overflow:auto;margin-top:6px}#results details{font-size:11px;color:var(--muted);line-height:1.5}
+</style>
+<style>
+#townSearch{width:100%;min-width:0;font:inherit;color:inherit;border:1px solid var(--line);background:var(--chip);padding:7px;border-radius:5px;margin-top:4px}
+#townMatches{max-height:135px;overflow:auto;padding:4px 0}
+#townMatches button{font:inherit;display:block;width:100%;text-align:left;background:transparent;border:none;color:inherit;cursor:pointer;padding:6px}
+#townMatches button:hover,#townMatches button:focus{background:var(--chip)}
+#townPicker label,.street{font-weight:600}
+.street{padding:2px 0 6px}#opacityValue{float:right}#colorOpacity{display:block;width:100%;margin-top:3px;accent-color:#225897}
+.place span{cursor:pointer;pointer-events:auto}.place span:hover{text-decoration:underline}
+</style><style>.local-title{font-weight:750;font-size:16px}.local-note{font-size:11px;line-height:1.4;margin:3px 0 8px;color:var(--muted)}</style><meta property="og:title" content="Illinois 2026 • General election results">
+<meta property="og:description" content="Explore precinct results across 102 counties, from governor to State House. Search 1,295 municipalities.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://irockwell.github.io/Illinois-2026-General-Election/">
+<meta property="og:image" content="https://irockwell.github.io/Illinois-2026-General-Election/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="mobile.css"></head>
+<body>
+<div id="map"></div>
+<div id="loading" role="status">Loading Illinois precincts…</div>
+
+<div id="leftcol">
+<div id="controls" class="panel">
+  <button id="toggle" class="linkbtn">Options</button>
+  <h1>2026 General Election<br>Illinois precinct results</h1>
+  <div class="sub">November 3, 2026 · 102 counties</div>
+  <div class="body">
+    <div id="townPicker" class="section">
+      <label for="townSearch">City, town or village</label>
+      <div style="display:flex;gap:6px"><input id="townSearch" autocomplete="off" placeholder="Search Illinois…" type="text"><button class="linkbtn" id="townClear" hidden>Clear</button></div>
+      <div id="townMatches" hidden></div><div class="townHint">Shared precincts use 2020 population estimates.</div>
+    </div>
+    <div class="street"><label for="colorOpacity">Precinct opacity</label> <output id="opacityValue"></output>
+      <input id="colorOpacity" type="range" min="0" max="100" value="65">
+    </div>
+    <div class="section">
+      <div class="label">Statewide</div>
+      <div class="btns" id="statewide"></div>
+    </div>
+    <div class="section">
+      <div class="label">Districts</div>
+      <select id="sel-cd"><option value="">U.S. House…</option></select>
+      <select id="sel-sd"><option value="">State Senate…</option></select>
+      <select id="sel-hd"><option value="">State House…</option></select>
+    </div>
+    <!-- Counties and outline toggles follow the March map -->
+    <div class="section">
+      <div class="label">Counties <button class="linkbtn" id="all-counties">Deselect all</button></div>
+      <select id="focusCounty" aria-label="Zoom to county"><option value="">View Illinois</option></select>
+      <details><summary>Filter counties</summary><div class="checks" id="counties"></div></details>
+    </div>
+    <div class="section">
+      <div class="stack">
+        <label><input type="checkbox" id="ov-munis"> Chicagoland municipalities</label>
+        <label><input type="checkbox" id="ov-cas"> Chicago Community Areas</label>
+        <label><input type="checkbox" id="ov-wards"> Chicago Wards</label>
+        <label><input type="checkbox" id="ov-chicago" checked> Chicago Outline</label>
+      </div>
+    </div>
+    <details class="sources"><summary>Sources &amp; coverage</summary>
+    <p><a href="https://www.elections.il.gov/ElectionOperations/ElectionVoteTotalsPrecinct.aspx?ID=sejIrI%2bQmww%3d" target="_blank">Illinois State Board of Elections</a> · 108 jurisdictions. Totals cover ballot-listed candidates only, excluding write-ins, blanks, overvotes and undervotes.</p>
+    <p><a href="https://github.com/21MetcalfJ/2024Precincts/tree/main/states/Illinois" target="_blank">2024 precinct polygons</a> by 21MetcalfJ, including Redistricting Data Hub and county sources, with newer local layers for 14 counties and Chicago, Rockford and Galesburg, matched by jurisdiction and name. Approximate for 2026. Ballot styles and some renamed or merged areas are combined. State House outlines and splits use 2026 Illinois TIGER/Line lower chamber districts (tl_2026_17_sldl). U.S. House and State Senate outlines come from the November map.</p>
+    <p>Suburban Cook labels use <a href="https://datacatalog.cookcountyil.gov/d/k7sw-w3b8">Cook County precinct names</a>. Town selection replaces county filters. Chicago, Rockford, Danville, Bloomington, Galesburg and East St. Louis use city returns. Elsewhere candidate votes in shared precincts are estimated in proportion to 2020 block population, using block internal points. Unmapped votes and areas without population are excluded. Totals are rounded by candidate. Changing county filters clears the town. Municipal outlines from <a href="https://gis1.dot.illinois.gov/arcgis/rest/services/MapBase/ILBoundaries/MapServer/9">Illinois DOT</a>. Street tiles require internet access. County totals include unmapped results. Kendall © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Kendall County. Local layer dates refer to publication, export or edits. They do not guarantee election-day geography. Conflicting edges in Lake, Madison and Iroquois use the prior precinct shapes within the overlap. At city edges, the city layer takes precedence. Blank areas indicate no matching geometry or contest.</p><ul style="padding-left:15px"><li><a target="_blank" rel="noopener" href="https://data.cityofchicago.org/resource/i8fv-xe4b.geojson">Chicago</a> · 2026-03-12</li><li><a target="_blank" rel="noopener" href="https://services3.arcgis.com/gnvxvf9aoRBjW15Q/arcgis/rest/services/voting_dist_ClintonCo/FeatureServer/0">Clinton County</a> · 2026-04-07</li><li><a target="_blank" rel="noopener" href="https://services3.arcgis.com/HXjsHxkFFcZquC8P/arcgis/rest/services/VotingDistricts/FeatureServer/0">Douglas County</a> · 2026-05-06</li><li><a target="_blank" rel="noopener" href="https://gis.dupageco.org/arcgis/rest/services/DuPage_County_IL/Election_Precincts/MapServer/0">DuPage County</a> · 2026-09-04</li><li><a target="_blank" rel="noopener" href="https://services.arcgis.com/vj0V9Lal6oiz0YXp/arcgis/rest/services/ElectionGeography_public_2d9b4955467947e2802e5d4c4173060f/FeatureServer/1">Effingham County</a> · 2025-05-01</li><li><a target="_blank" rel="noopener" href="https://services7.arcgis.com/gb3yKpyyBmugDAn1/arcgis/rest/services/Precinct_Franklin/FeatureServer/0">Franklin County</a> · 2026-11-30</li><li><a target="_blank" rel="noopener" href="https://services1.arcgis.com/T5ar9pn3YeFZ47Wh/arcgis/rest/services/Precincts/FeatureServer/0">Galesburg</a> · 2026-09-22</li><li><a target="_blank" rel="noopener" href="https://services3.arcgis.com/49YxBsMNEjT1wN6z/arcgis/rest/services/Voter_Precincts_Hamilton/FeatureServer/0">Hamilton County</a> · 2026-03-07</li><li><a target="_blank" rel="noopener" href="https://services6.arcgis.com/6FZQl5a5SiSFMv8P/ArcGIS/rest/services/ElectionGeography_public/FeatureServer/1">Iroquois County</a> · 2026-10-29</li><li><a target="_blank" rel="noopener" href="https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_ElectionsPrecincts/FeatureServer/1">Kane County</a> · 2025-08-05</li><li><a target="_blank" rel="noopener" href="https://geodata.kendallcountyil.gov/files/political_areas.zip">Kendall County</a> · 2026 export (OSM via county)</li><li><a target="_blank" rel="noopener" href="https://services3.arcgis.com/HESxeTbDliKKvec2/arcgis/rest/services/LakeCounty_PoliticalBoundaries/FeatureServer/7">Lake County</a> · 2026-12-27</li><li><a target="_blank" rel="noopener" href="https://services.arcgis.com/Z0kKj2K728ngqqrp/arcgis/rest/services/Precincts/FeatureServer/0">Madison County</a> · 2026-12-15</li><li><a target="_blank" rel="noopener" href="https://services1.arcgis.com/6iYC5AXXYapRVNzl/arcgis/rest/services/Voting_Precincts/FeatureServer/0">McHenry County</a> · 2026-12-18</li><li><a target="_blank" rel="noopener" href="https://services5.arcgis.com/pweYHqdOby1TE9DD/arcgis/rest/services/VotingPrecincts/FeatureServer/1">Randolph County</a> · 2026-04-14</li><li><a target="_blank" rel="noopener" href="https://storage.googleapis.com/voterockford/WardPrecincts.json">Rockford</a> · 2025-01-09</li><li><a target="_blank" rel="noopener" href="https://services.arcgis.com/l0M0OC6J9QAHCiGx/arcgis/rest/services/ElectionGeography_public_cb18c393eff944b6b7f9ba2481135414/FeatureServer/9">Whiteside County</a> · 2026-06-08</li></ul></details>
+  </div>
+</div>
+
+<div id="results" class="panel"></div>
+</div>
+<div id="info" class="panel"></div>
+
+<!-- BSD 2-Clause License
+
+Copyright (c) 2010-2023, Volodymyr Agafonkin
+Copyright (c) 2010-2011, CloudMade
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ -->
+
+
+
+<script src="leaflet.js"></script><script src="loader.js"></script></body>
+</html>

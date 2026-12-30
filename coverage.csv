@@ -1,0 +1,109 @@
+﻿Reporting jurisdiction,Type,Map layer,New precinct areas,Layer edit or publication date,Source or candidate reviewed,Notes,Web results screened,ArcGIS search results returned
+Adams,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,4
+Alexander,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,15
+Bloomington,City,2024 fallback,0,,https://services3.arcgis.com/8EQ1HhogM827boPC/arcgis/rest/services/City_of_Bloomington_Wards_and_Precincts/FeatureServer/1,2025 city file has 59 features for 60 reporting precincts with inconsistent identifiers.,7,1
+Bond,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Boone,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,1
+Brown,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Bureau,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,29
+Calhoun,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,15
+Carroll,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,1
+Cass,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Champaign,County (outside separately reporting cities),2024 fallback,0,,,CCGISC data request form. No newer public layer verified.,7,0
+Chicago,City,Local update,1291,2026-03-12,https://data.cityofchicago.org/resource/i8fv-xe4b.geojson,City boundaries marked 2025 onward.,7,80
+Christian,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Clark,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,1
+Clay,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Clinton,County (outside separately reporting cities),Local update,34,2026-04-07,https://services3.arcgis.com/gnvxvf9aoRBjW15Q/arcgis/rest/services/voting_dist_ClintonCo/FeatureServer/0,IDs matched to November returns.,7,4
+Coles,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,8
+Cook,County (outside separately reporting cities),2024 fallback,0,,https://datacatalog.cookcountyil.gov/d/k7sw-w3b8,County published layer dated April 2024. Chicago updated separately.,7,108
+Crawford,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,1
+Cumberland,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Danville,City,2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+De Witt,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+DeKalb,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Douglas,County (outside separately reporting cities),Local update,17,2026-05-06,https://services3.arcgis.com/HXjsHxkFFcZquC8P/arcgis/rest/services/VotingDistricts/FeatureServer/0,IDs matched to November returns.,7,0
+DuPage,County (outside separately reporting cities),Local update,600,2026-09-04,https://gis.dupageco.org/arcgis/rest/services/DuPage_County_IL/Election_Precincts/MapServer/0,IDs matched to November returns.,7,6
+East St. Louis,City,2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Edgar,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Edwards,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,16
+Effingham,County (outside separately reporting cities),Local update,38,2025-05-01,https://services.arcgis.com/vj0V9Lal6oiz0YXp/arcgis/rest/services/ElectionGeography_public_2d9b4955467947e2802e5d4c4173060f/FeatureServer/1,IDs matched to November returns.,7,0
+Fayette,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Ford,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Franklin,County (outside separately reporting cities),Local update,35,2026-11-30,https://services7.arcgis.com/gb3yKpyyBmugDAn1/arcgis/rest/services/Precinct_Franklin/FeatureServer/0,IDs matched to November returns.,7,10
+Fulton,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Galesburg,City,Local update,20,2026-09-22,https://services1.arcgis.com/T5ar9pn3YeFZ47Wh/arcgis/rest/services/Precincts/FeatureServer/0,IDs matched to November returns.,7,5
+Gallatin,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Greene,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,6
+Grundy,County (outside separately reporting cities),2024 fallback,0,,https://maps.grundyco.org/arcgis/rest/services/CountyClerk/PollingPlaces_SPIE_Public/MapServer/1,County service lacks a verified newer boundary date.,7,2
+Hamilton,County (outside separately reporting cities),Local update,16,2026-03-07,https://services3.arcgis.com/49YxBsMNEjT1wN6z/arcgis/rest/services/Voter_Precincts_Hamilton/FeatureServer/0,Unnamed duplicate overlapping Dahlgren 1 excluded.,7,0
+Hancock,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Hardin,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,15
+Henderson,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Henry,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Iroquois,County (outside separately reporting cities),Local update,37,2026-10-29,https://services6.arcgis.com/6FZQl5a5SiSFMv8P/ArcGIS/rest/services/ElectionGeography_public/FeatureServer/1,Overlap resolved using older matching edges.,7,1
+Jackson,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Jasper,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Jefferson,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,1
+Jersey,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Jo Daviess,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Johnson,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,15
+Kane,County (outside separately reporting cities),Local update,292,2025-08-05,https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_ElectionsPrecincts/FeatureServer/1,IDs matched to November returns.,7,8
+Kankakee,County (outside separately reporting cities),2024 fallback,0,,https://k3gis.com/arcgis/rest/services/BASE/Elected_Officials/MapServer/0,No verified post-2024 data date.,7,0
+Kendall,County (outside separately reporting cities),Local update,78,2026 export (OSM via county),https://geodata.kendallcountyil.gov/files/political_areas.zip,County-hosted OpenStreetMap export. Redistribution under ODbL.,7,0
+Knox,County (outside separately reporting cities),2024 fallback,0,,,Galesburg updated separately.,7,0
+LaSalle,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,1
+Lake,County (outside separately reporting cities),Local update,431,2026-12-27,https://services3.arcgis.com/HESxeTbDliKKvec2/arcgis/rest/services/LakeCounty_PoliticalBoundaries/FeatureServer/7,Overlap resolved using older matching edges.,7,542
+Lawrence,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,1
+Lee,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Livingston,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Logan,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,5
+Macon,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Macoupin,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,1
+Madison,County (outside separately reporting cities),Local update,191,2026-12-15,https://services.arcgis.com/Z0kKj2K728ngqqrp/arcgis/rest/services/Precincts/FeatureServer/0,Overlap resolved using older matching edges.,7,7
+Marion,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Marshall,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,8
+Mason,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Massac,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,15
+McDonough,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+McHenry,County (outside separately reporting cities),Local update,223,2026-12-18,https://services1.arcgis.com/6iYC5AXXYapRVNzl/arcgis/rest/services/Voting_Precincts/FeatureServer/0,IDs matched to November returns.,7,3
+McLean,County (outside separately reporting cities),2024 fallback,0,,https://www.mcgisweb.org/mcgc/rest/services/McGIS_Viewer/Elections/MapServer/3,County precinct record dates from 2023.,7,1
+Menard,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,15
+Mercer,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Monroe,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,18
+Montgomery,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Morgan,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,20
+Moultrie,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Ogle,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,1
+Peoria,County (outside separately reporting cities),2024 fallback,0,,https://gis.peoriacounty.gov/arcgis/rest/services/DP/Elections/FeatureServer/12,County service lacks a verified newer boundary date.,7,47
+Perry,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,15
+Piatt,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Pike,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Pope,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,15
+Pulaski,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,17
+Putnam,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,1
+Randolph,County (outside separately reporting cities),Local update,34,2026-04-14,https://services5.arcgis.com/pweYHqdOby1TE9DD/arcgis/rest/services/VotingPrecincts/FeatureServer/1,IDs matched to November returns.,7,15
+Richland,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,2
+Rock Island,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Rockford,City,Local update,89,2025-01-09,https://storage.googleapis.com/voterockford/WardPrecincts.json,"89 IDs including ward 6 precinct 6, ward 9 precinct 7 and ward 11 precinct 5.",7,0
+Saline,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,1
+Sangamon,County (outside separately reporting cities),2024 fallback,0,,https://sangis.co.sangamon.il.us/server/rest/services/Sangamon_County_Precincts/MapServer/0,Approved precinct service metadata from 2024.,7,2
+Schuyler,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Scott,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,15
+Shelby,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+St. Clair,County (outside separately reporting cities),2024 fallback,0,,https://arcgispublicmap.co.st-clair.il.us/server/rest/services/SCC_voting_districts/MapServer/18,County layer labelled 2023.,7,0
+Stark,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
+Stephenson,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,1
+Tazewell,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,20
+Union,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,16
+Vermilion,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,2
+Wabash,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,16
+Warren,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,2
+Washington,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,5
+Wayne,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,1
+White,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,14
+Whiteside,County (outside separately reporting cities),Local update,60,2026-06-08,https://services.arcgis.com/l0M0OC6J9QAHCiGx/arcgis/rest/services/ElectionGeography_public_cb18c393eff944b6b7f9ba2481135414/FeatureServer/9,IDs matched to November returns.,7,1
+Will,County (outside separately reporting cities),2024 fallback,0,,https://willcounty.gov/County-Offices/Administration/GIS-Division/Data/Vector,County download labelled 2021. Precincts2022 layer had 2021 edit date.,7,49
+Williamson,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,2
+Winnebago,County (outside separately reporting cities),2024 fallback,0,,https://maps.wingis.org/public/rest/services/WardsAndDistricts/MapServer/7,No newer vintage confirmed for county layer. Rockford updated separately.,7,0
+Woodford,County (outside separately reporting cities),2024 fallback,0,,,No compatible newer public precinct layer verified.,7,0
