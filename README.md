@@ -29,4 +29,4 @@ Serve the repository root with `python3 -m http.server 8000` and open http://loc
 
 ## AI Disclosure
 
-OpenAI Codex contributed to map development, data validation, testing, and deployment to GitHub Pages.
+[OpenAI Codex](https://github.com/codex) contributed to map development, data validation, testing, and deployment to GitHub Pages.
