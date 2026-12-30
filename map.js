@@ -474,6 +474,50 @@
   map.createPane("selectedBoundary");
   map.getPane("selectedBoundary").style.cssText="z-index:454;pointer-events:none";
   var selectedRenderer=L.svg({pane:"selectedBoundary",padding:0.15});
+  let hatchLayer, hatchRequest;
+  async function updateHatching() {
+    const toggle = document.getElementById("ov-munis");
+    const key = document.getElementById("hatchKey");
+    key.firstElementChild.hidden = false;
+    key.lastElementChild.hidden = true;
+    key.hidden = !toggle.checked;
+    if (!toggle.checked) {
+      landTip.remove();
+      if (hatchLayer) hatchLayer.remove();
+      return;
+    }
+    if (!hatchLayer) {
+      try {
+        hatchRequest ||= readSection("unincorporated");
+        const land = await hatchRequest;
+        if (!toggle.checked || hatchLayer) return;
+        map.createPane("landHatching").style.cssText = "z-index:449;pointer-events:none";
+        hatchLayer = L.geoJSON(land, {
+          renderer: L.svg({pane:"landHatching"}), pane:"landHatching",
+          interactive:false, smoothFactor:0.25,
+          style:{stroke:false,fill:true,fillColor:"url(#landHatch)",fillOpacity:1}
+        });
+      } catch (err) {
+        hatchRequest = null;
+        key.firstElementChild.hidden = true;
+        key.lastElementChild.hidden = false;
+        console.error(err);
+        return;
+      }
+    }
+    hatchLayer.addTo(map);
+  }
+  // Hit-test the drawn polygons without intercepting precinct clicks.
+  const landTip = L.tooltip({direction:"top",offset:[0,-10]});
+  map.on("mousemove", function (e) {
+    if (!hatchLayer || !map.hasLayer(hatchLayer)) return;
+    const pt = new DOMPoint(e.layerPoint.x, e.layerPoint.y);
+    const county = hatchLayer.getLayers().find(l => l.getBounds().contains(e.latlng) &&
+      l.getElement().isPointInFill(pt));
+    if (county) landTip.setLatLng(e.latlng).setContent("Unincorporated " + county.feature.properties.name).addTo(map);
+    else landTip.remove();
+  });
+  map.on("mouseout zoomstart", () => landTip.remove());
   function updateOutlines() {
     var show = function (l, on) { if (on && !map.hasLayer(l)) l.addTo(map); if (!on && map.hasLayer(l)) map.removeLayer(l); };
     refreshInRace();
@@ -496,6 +540,7 @@
     show(outline.counties, !(contest && contest.id === "cd-all"));
     outline.counties.setStyle(outline.counties.options.style);
     show(outline.chicago, document.getElementById("ov-chicago").checked);
+    updateHatching();
     var toggled = { munis: "ov-munis", wards: "ov-wards", cas: "ov-cas" };
     Object.keys(toggled).forEach(function (g) {
       var on = document.getElementById(toggled[g]).checked;
