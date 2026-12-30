@@ -26,3 +26,7 @@ County and district totals include unmapped votes. Across contests, these includ
 ## Running the site
 
 Serve the repository root with `python3 -m http.server 8000` and open http://localhost:8000 in a modern browser. No build step or private API keys are required. The data files contain gzip-compressed JSON decoded by the browser. The initial view loads base.bin. District layers and groups of municipalities load on demand. Street tiles require internet access.
+
+## AI Disclosure
+
+OpenAI Codex contributed to map development, data validation, testing, and deployment to GitHub Pages.
