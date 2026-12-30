@@ -355,7 +355,7 @@
   // County borders: always (dashed; thinner while that county is deselected), except in the
   // all-congressional-districts view. Chicago outline: its own toggle, on by default.
   // District lines: only the selected district's, in red ("All districts" views: every line).
-  // Municipalities, community areas, wards: toggles, off by default; only those touching the
+  // Community areas and wards: toggles, off by default; only those touching the
   // selected race are outlined, and their names appear from zoom 12.
   var outlineRenderer = null;
   function lineLayer(fc, style) {
@@ -367,7 +367,7 @@
   var OFF = { weight: 0, opacity: 0, fill: false };
   var COUNTY_OF_BORDER={}, COUNTY_NAMES=[];
   var anyOn = function (ids) { return ids.some(function (id) { return activeCounties[id]; }); };
-  var labelMarkers = { wards: {}, cas: {}, counties: [], cd: [] }, inRace = { munis: {}, wards: {}, cas: {} };
+  var labelMarkers = { wards: {}, cas: {}, counties: [], cd: [] }, inRace = { wards: {}, cas: {} };
 
   function labelMarker(latlng, text, cls) {
     return L.marker(latlng, { pane: "labels", interactive: false, keyboard: false,
@@ -391,8 +391,12 @@
       var on = (f.properties.cs || [f.properties.n]).some(function (n) { return anyOn(COUNTY_OF_BORDER[n] || []); });
       return { color: "#1a1a2e", weight: on ? 0.8 : 0.4, opacity: on ? 0.52 : 0.18, fill: false };
     }).addTo(map);
-    outline.munis = lineLayer(b.municipalities, function (f) {
-      return inRace.munis[f.properties.n] ? { color: "#1a1a2e", weight: 1.5, opacity: 0.5, fill: false } : OFF;
+    // Draw every available town independently of the selected race or town.
+    map.createPane("municipalBorders").style.cssText = "z-index:451;pointer-events:none";
+    outline.munis = L.geoJSON(b.municipalities, {
+      pane: "municipalBorders", renderer: L.svg({pane: "municipalBorders"}),
+      interactive: false, smoothFactor: 0,
+      style: {color: "#251441", weight: 2, opacity: 0.9, fill: false}
     });
     outline.cas = lineLayer(b.communityAreas, function (f) {
       return inRace.cas[f.properties.n] ? { color: "#8b4513", weight: 1.5, opacity: 0.6, fill: false } : OFF;
@@ -426,14 +430,13 @@
     map.on("zoomend", updateLabels);
   }
 
-  // Which municipalities, wards and community areas have precincts in the selected race
+  // Which wards and community areas have precincts in the selected race
   function refreshInRace() {
-    inRace = { munis: {}, wards: {}, cas: {} };
+    inRace = { wards: {}, cas: {} };
     if (!contest) return;
     keysOf(contest).forEach(function (key) {
       var f = byId[key]; if (!f) return;
       var p = f.properties.p ? byId[f.properties.p].properties : f.properties;
-      if (p.m) inRace.munis[p.m] = true;
       if (p.n.startsWith("City of Chicago")) {
         var w = /Ward (\d+) Precinct/.exec(p.n);
         if (w) inRace.wards[String(+w[1])] = true;
