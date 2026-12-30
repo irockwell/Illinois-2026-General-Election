@@ -223,11 +223,15 @@
     });
     map.on("zoomend moveend", updatePlaces); updatePlaces();
   }
+  let districtBoxes = [];
   function updatePlaces() {
     // Larger places first (placeMarkers is sorted by area); skip a label that would overlap one
     // already placed, estimating each label's box from its length.
     var z = map.getZoom(), min = z < 9.75 ? 60 : z < 10.75 ? 20 : z < 11.75 ? 6 : 0;
-    var bounds = map.getBounds().pad(0.2), boxes = [];
+    var bounds = map.getBounds().pad(0.2), boxes = districtBoxes.map(({marker,width}) => {
+      const {x,y} = map.latLngToContainerPoint(marker.getLatLng());
+      return [x-width/2-2,y-9,x+width/2+2,y+9];
+    });
     placeMarkers.forEach(function (p) {
       var on = p.room*256*Math.pow(2,z)/360 >= Math.max(p.name.length*7+6,p.name.length*8+8) && z < 14.5 && (z>=9.75 || p.a>=(z<7?220:z<8?95:40)) && p.a >= min && bounds.contains(p.m.getLatLng());
       if (on) {
@@ -449,12 +453,31 @@
     outline.cas.eachLayer(function (l) {
       labelMarkers.cas[l.feature.properties.n] = labelMarker(l.getBounds().getCenter(), l.feature.properties.n, "muni-label");
     });
-    // Congressional district numbers for the all-districts view, at a point inside each
-    // district's part of the seven counties (computed in build_web_data.py)
-    b.cd.features.forEach(function (f) {
-      if (f.properties.lat == null) return;
-      var m = labelMarker([f.properties.lat, f.properties.lng], "CD " + f.properties.n, "district-label");
-      m._district = +f.properties.n; labelMarkers.cd.push(m);
+    // Interior centers of the full Illinois district polygons (polylabel in
+    // local Mercator scale). Last column is clearance in longitude degrees.
+    [
+      [1, 41.29638, -87.96644, 0.12380],
+      [2, 40.78512, -88.01545, 0.48971],
+      [3, 41.87023, -88.20135, 0.06113],
+      [4, 41.81432, -87.72136, 0.04528],
+      [5, 42.16142, -88.13083, 0.06853],
+      [6, 41.67179, -87.82597, 0.08687],
+      [7, 41.86667, -87.88448, 0.03386],
+      [8, 41.99567, -88.06189, 0.08303],
+      [9, 42.19747, -88.25865, 0.05904],
+      [10, 42.37868, -87.97935, 0.15675],
+      [11, 42.19416, -88.63165, 0.17976],
+      [12, 38.11552, -88.88385, 0.83100],
+      [13, 39.17460, -89.92331, 0.22302],
+      [14, 41.63107, -88.68846, 0.25016],
+      [15, 39.91643, -90.61431, 0.69144],
+      [16, 40.85885, -89.12985, 0.44578],
+      [17, 41.79095, -89.90676, 0.27531]
+    ].forEach(([district, lat, lng, clearance]) => {
+      const m = labelMarker([lat,lng], "CD " + district, "district-label");
+      m._district = district;
+      m.clearance = clearance;
+      labelMarkers.cd.push(m);
     });
     COUNTY_NAMES.forEach(function (d) {
       var m = L.marker(d.at, { pane: "countyLabels", interactive: false, keyboard: false,
@@ -493,10 +516,20 @@
     // county names give way there, as county borders do
     var cdAll = !!(contest && contest.id === "cd-all"), withResults = {};
     if (cdAll) contest.parts.forEach(function (c) { withResults[c.district] = true; });
+    districtBoxes = [];
     labelMarkers.cd.forEach(function (m) {
-      var show = cdAll && withResults[m._district];
-      if (show && !map.hasLayer(m)) m.addTo(map); else if (!show && map.hasLayer(m)) map.removeLayer(m);
+      const radius = m.clearance * map.options.crs.scale(z) / 360;
+      const full = radius >= 24;
+      const width = full ? 46 : m._district >= 10 ? 18 : 11;
+      const show = cdAll && withResults[m._district] && radius >= Math.max(width/2, 7);
+      if (!show) { m.remove(); return; }
+      if (!map.hasLayer(m)) m.addTo(map);
+      const span = m.getElement().querySelector("span");
+      span.textContent = (full ? "CD " : "") + m._district;
+      span.style.fontSize = full ? "13px" : "11px";
+      districtBoxes.push({marker:m,width});
     });
+    updatePlaces();
     var countyShow = !cdAll && z >= 8 && z < 12, size = z <= 9 ? 11 : z <= 10 ? 13 : 15;
     labelMarkers.counties.forEach(function (m) {
       var el = m.getElement(); if (!el) return;
@@ -889,7 +922,7 @@
     const box = document.getElementById("info");
     box.innerHTML = (isPinned ? '<span class="pin">pinned · click to unpin</span>' : "") +
       "<h3>" + esc(countyLabel(id)) + ' County</h3><div class="meta">' + esc(title(contest)) +
-      "<br>" + (sum ? fmt.format(sum) + " candidate votes" : "No results for this race in this county") +
+      "<br>" + (sum ? fmt.format(sum) + " votes" : "No results for this race in this county") +
       "</div>" + (sum ? "<table>" + voteTable([sum,...votes], cands, colors, sum, order) : "");
     box.style.display = "block";
   }
@@ -916,7 +949,7 @@
       "<h3>" + esc(name) + "</h3><div class=\"meta\">" + esc(countyLabel(base.c)) + muni +
       (p.shared ? " · part in " + OFFICE_LABEL[c.office] + " " + p.d
            : contest.all ? " · " + OFFICE_LABEL[c.office] + " " + c.district : "") +
-      "<br>" + fmt.format(Math.round(row[0])) + (selectedTown && townData.areas[selectedTown.n][p.id][0]<1?" estimated":"") + " candidate votes</div><table>";
+      "<br>" + fmt.format(Math.round(row[0])) + (selectedTown && townData.areas[selectedTown.n][p.id][0]<1?" estimated":"") + " votes</div><table>";
     html += voteTable(row, c.cands, colors, sum, order);
     var src=DATA.results.sources[base.src];
     html+='<div class="meta" style="margin-top:6px">Boundary · '+(src?esc(src.city||src.county)+" · "+esc(src.updated):"2024 statewide file")+'</div>';
