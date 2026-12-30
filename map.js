@@ -57,6 +57,7 @@
   var clearTown=document.getElementById('townClear'), opacity=document.getElementById('colorOpacity');
   var townPane=map.createPane('townBoundary');
   townPane.style.cssText='z-index:453;pointer-events:none';
+  const selectedBorder = {color:"#162947",weight:3,dashArray:"7 4",fill:false,opacity:1};
   var townRenderer=L.svg({pane:'townBoundary'});
   let townRequest=0, raceRequest=0;
   async function fitTown(t){
@@ -75,7 +76,7 @@
     clearTown.hidden=false;
     if(innerWidth<=640)document.getElementById('controls').classList.add('collapsed');
     townOutline=L.geoJSON(t.geometry,{renderer:townRenderer,pane:'townBoundary',interactive:false,
-      style:{color:'#162947',weight:3,dashArray:'7 4',fill:false}}).addTo(map);
+      smoothFactor:0,style:selectedBorder}).addTo(map);
     if(pinned){layer.resetStyle(pinned);pinned=null}
     hideInfo();
     selectContest(contest.id,false);
@@ -400,7 +401,7 @@
     // The Chicago city outline is its own layer so it follows only its toggle, in every view
     var cityOnly = { type: "FeatureCollection", features: b.counties.features.filter(function (f) { return f.properties.faint; }) };
     var countiesOnly = { type: "FeatureCollection", features: b.counties.features.filter(function (f) { return !f.properties.faint; }) };
-    outline.chicago = lineLayer(cityOnly, { color: "#8b4513", weight: 2.5, opacity: 0.7, dashArray: "8,4", fill: false });
+    outline.chicago = lineLayer(cityOnly, chicagoBorder);
     outline.counties = lineLayer(countiesOnly, function (f) {
       // Each border line is drawn once and lists the counties on either side of it (built in
       // build_web_data.py); it's drawn bold while any of them is selected, as on March
@@ -409,11 +410,6 @@
     }).addTo(map);
     // Draw every available town independently of the selected race or town.
     map.createPane("municipalBorders").style.cssText = "z-index:451;pointer-events:none";
-    outline.munis = L.geoJSON(b.municipalities, {
-      pane: "municipalBorders", renderer: L.svg({pane: "municipalBorders"}),
-      interactive: false, smoothFactor: 0,
-      style: {color: "#251441", weight: 2, opacity: 0.9, fill: false}
-    });
     outline.cas = lineLayer(b.communityAreas, function (f) {
       return inRace.cas[f.properties.n] ? { color: "#8b4513", weight: 1.5, opacity: 0.6, fill: false } : OFF;
     });
@@ -490,6 +486,38 @@
   map.createPane("selectedBoundary");
   map.getPane("selectedBoundary").style.cssText="z-index:454;pointer-events:none";
   var selectedRenderer=L.svg({pane:"selectedBoundary",padding:0.15});
+  const chicagoBorder = {color:"#8b4513",weight:2.5,opacity:0.7,dashArray:"8,4",fill:false};
+  const solidBorder = {color:"#251441",weight:2,opacity:0.9,dashArray:null,fill:false};
+  const overlayTowns = new Set();
+  let pendingLines = false;
+  async function updateMunicipalBorders(show) {
+    const toggle = document.getElementById("ov-munis");
+    const chicago = document.getElementById("ov-chicago").checked;
+    const selected = selectedTown && selectedTown.n;
+    const active = toggle.checked && !!outline.munis;
+    // Each edge has one style, even where two towns and the Chicago toggle meet.
+    show(outline.chicago, chicago && !active && selected !== "Chicago");
+    if (townOutline) show(townOutline, !active || !overlayTowns.has(selected));
+    if (outline.munis) {
+      show(outline.munis, active);
+      if (active) outline.munis.setStyle(function (f) {
+        const owners = f.properties.towns;
+        if (owners.includes(selected)) return selectedBorder;
+        return chicago && owners.includes("Chicago") ? chicagoBorder : solidBorder;
+      });
+    } else if (toggle.checked && !pendingLines) {
+      pendingLines = true;
+      const data = await loadSection("municipal-lines");
+      pendingLines = false;
+      if (!data) { toggle.checked = false; return; }
+      data.features.forEach(f => f.properties.towns.forEach(n => overlayTowns.add(n)));
+      outline.munis = L.geoJSON(data, {
+        pane:"municipalBorders",renderer:L.svg({pane:"municipalBorders"}),
+        interactive:false,smoothFactor:0,style:solidBorder
+      });
+      updateMunicipalBorders(show);
+    }
+  }
   function updateOutlines() {
     var show = function (l, on) { if (on && !map.hasLayer(l)) l.addTo(map); if (!on && map.hasLayer(l)) map.removeLayer(l); };
     refreshInRace();
@@ -511,8 +539,8 @@
     // follows its toggle in every view
     show(outline.counties, !(contest && contest.id === "cd-all"));
     outline.counties.setStyle(outline.counties.options.style);
-    show(outline.chicago, document.getElementById("ov-chicago").checked);
-    var toggled = { munis: "ov-munis", wards: "ov-wards", cas: "ov-cas" };
+    updateMunicipalBorders(show);
+    var toggled = { wards: "ov-wards", cas: "ov-cas" };
     Object.keys(toggled).forEach(function (g) {
       var on = document.getElementById(toggled[g]).checked;
       show(outline[g], on);

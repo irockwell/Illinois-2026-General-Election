@@ -6,7 +6,7 @@ async function readSection(key){
   return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
 }
 async function loadSection(key){
-  statusBox.textContent=key.startsWith('town-')?'Loading municipality…':'Loading district boundaries…';
+  statusBox.textContent=key==='municipal-lines'?'Loading municipal boundaries…':key.startsWith('town-')?'Loading municipality…':'Loading district boundaries…';
   statusBox.style.display='flex';
   try{
     if(!files.has(key))files.set(key,readSection(key));
@@ -24,7 +24,7 @@ readSection('base').then(([data,towns,direct])=>{
   window.illinoisTowns=towns;
   window.townData={areas:{},direct};
   const script=document.createElement('script');
-  script.src='map.js?v=margin12';
+  script.src='map.js?v=shared-lines-1';
   script.onerror=()=>statusBox.textContent='Map unavailable. Reload to retry.';
   document.body.append(script);
 }).catch(err=>{
