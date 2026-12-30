@@ -679,7 +679,7 @@
     hideInfo();
   }
   function syncHover() {
-    const wide = !selectedTown && map.getZoom() < 12;
+    const wide = !selectedTown && map.getZoom() < 10;
     if (!countyLayer || wide === countyMode) return;
     clearHover();
     countyMode = wide;
