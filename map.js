@@ -6,12 +6,24 @@
   var PARTY_COLOR = { DEM: "#1f5fae", REP: "#c0282d", IND: "#7b3294", LIB: "#d6a100", GRN: "#1b8a5a",
                       AMC: "#5d6d7e", ACP: "#5d6d7e", WRI: "#8a8a8a" };
   var FALLBACK = ["#0f8b8d", "#e07a1f", "#6a4c93", "#c2185b", "#4d7c0f", "#8d6e63"];
-  var BINS = [0.05, 0.15, 0.30, 0.50];          // margin breaks
-  // Precincts use the full party color at an opacity that grows with the margin, as on the
-  // March map, so streets and labels show through (most in close races).
-  var OPACITY = [0.25, 0.4, 0.55, 0.7, 0.85];
-  var TINT = OPACITY.map(function (o) { return 1 - o; });  // legend swatches: same look on white
-  var BIN_LABELS = ["<5", "5–15", "15–30", "30–50", "50+"];
+  // Inclusive lower limits in percentage points, shared by every view.
+  const LIMITS = [0, 5, 10, 20, 30, 40, 50, 60, 70, 80, 85, 90];
+  const palettes = new Map([
+    [PARTY_COLOR.DEM, ["#e1edfa","#c9dff7","#adcef2","#8ebbeb","#6ba5e2","#498dd5",
+      "#2d73c3","#1e5ba5","#164c90","#103e7b","#082e64","#041d48"]],
+    [PARTY_COLOR.REP, ["#fce5e5","#f9cdcd","#f5aeae","#ef8d8d","#e86b6b","#dc4848",
+      "#c93232","#ad2222","#941919","#7d1212","#650b0b","#480505"]]
+  ]);
+  function palette(color) {
+    if (!palettes.has(color)) {
+      palettes.set(color, LIMITS.map((_, i) => {
+        if (i <= 8) return mix(color, (8 - i) / 9);
+        return color.replace(/[0-9a-f]{2}/gi, hex =>
+          Math.round(parseInt(hex, 16) * (1 - (i - 8) * 0.16)).toString(16).padStart(2, "0"));
+      }));
+    }
+    return palettes.get(color);
+  }
   var NO_VOTES = "#cfd2d8";
   var HIGHLIGHT = "#ff8a00";  // outline of the hovered or pinned precinct
 
@@ -20,7 +32,11 @@
     r = Math.round(r + (255 - r) * t); g = Math.round(g + (255 - g) * t); b = Math.round(b + (255 - b) * t);
     return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   }
-  function binOf(margin) { var i = 0; while (i < BINS.length && margin >= BINS[i]) i++; return i; }
+  function binOf(margin) {
+    let i = 0;
+    while (i + 1 < LIMITS.length && margin >= LIMITS[i + 1] / 100) i++;
+    return i;
+  }
 
   // ── State ────────────────────────────────────────────────────────────────
   var DATA = {}, contest = null, candColor = [], pinned = null, layer = null;
@@ -592,10 +608,9 @@
     if (!total) return null;
     return { best: best - 1, margin: (row[best] - (second > 0 ? row[second] : 0)) / total };
   }
-  // -> { color, opacity } for a precinct row
   function rowShade(row, colors) {
     var l = leaderOf(row);
-    return l ? { color: colors[l.best], opacity: OPACITY[binOf(l.margin)] } : { color: NO_VOTES, opacity: 0.4 };
+    return l ? palette(colors[l.best])[binOf(l.margin)] : mix(NO_VOTES, 0.6);
   }
 
   function countyOf(key) { return key.split("|")[0]; }
@@ -619,8 +634,7 @@
     layer = L.geoJSON({ type: "FeatureCollection", features: feats }, {
       renderer: renderer, smoothFactor: contest.district || contest.all ? 0 : 0.5,
       style: function (f) {
-        var cell = cellOf(contest, f.properties.id), s = rowShade(cell.r, colorsFor(cell.c));
-        var shade=mix(s.color,1-s.opacity);
+        var cell = cellOf(contest, f.properties.id), shade = rowShade(cell.r, colorsFor(cell.c));
         return {fillColor:shade,fillOpacity:1,color:shade,weight:edgeWeight(),opacity:1};
       },
       onEachFeature: function (f, l) {
@@ -660,12 +674,14 @@
   function legendRamps(entries) {
     // entries: [[color, label]] -> shade ramps with the margin scale under them
     if (!entries.length) return "";
-    var html = '<div class="note" style="margin-top:8px">Precinct margin (points)</div>';
-    entries.forEach(function (e) {
-      html += '<div class="legend-row"><div class="ramp">' + TINT.map(function (t) {
-        return '<span style="background:' + mix(e[0], t) + '"></span>'; }).join("") + "</div><span>" + esc(e[1]) + "</span></div>";
+    var html = '<div class="note" style="margin-top:8px">Minimum winning margin (points)</div>';
+    entries.forEach(function ([color, name]) {
+      html += '<div class="legend-row"><div class="ramp">' + palette(color).map(function (shade, i) {
+        const range = i + 1 === LIMITS.length ? "90+" : LIMITS[i] + " to under " + LIMITS[i + 1];
+        return '<span title="' + range + ' points" style="background:' + shade + '"></span>';
+      }).join("") + "</div><span>" + esc(name) + "</span></div>";
     });
-    return html + '<div class="legend-scale">' + BIN_LABELS.map(function (b) { return "<span>" + b + "</span>"; }).join("") + "</div>";
+    return html + '<div class="legend-scale">' + LIMITS.map(b => "<span>" + b + "</span>").join("") + "</div>";
   }
 
   function renderAllResults() {
@@ -750,13 +766,7 @@
     });
     var leaders = order.filter(function (j) { return leads[j]; });
     if (leaders.length && contest.cands.filter(function (c) { return c.party !== "WRI"; }).length > 1) {
-      html += '<div class="note" style="margin-top:8px">Precinct margin (points)</div>';
-      leaders.forEach(function (j) {
-        html += '<div class="legend-row"><div class="ramp">' + TINT.map(function (t) {
-          return '<span style="background:' + mix(candColor[j], t) + '"></span>'; }).join("") +
-          "</div><span>" + esc(contest.cands[j].name.split(" & ")[0]) + "</span></div>";
-      });
-      html += '<div class="legend-scale">' + BIN_LABELS.map(function (b) { return "<span>" + b + "</span>"; }).join("") + "</div>";
+      html += legendRamps(leaders.map(j => [candColor[j], contest.cands[j].name.split(" & ")[0]]));
     }
     var extra=Object.entries(contest.unmapped).filter(function(pair){
       var id=pair[0].split(" · ")[0].split("|")[0].toLowerCase().replace(/[ .]/g,"");
