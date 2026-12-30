@@ -24,7 +24,7 @@ readSection('base').then(([data,towns,direct])=>{
   window.illinoisTowns=towns;
   window.townData={areas:{},direct};
   const script=document.createElement('script');
-  script.src='map.js?v=hatch-1';
+  script.src='map.js?v=hatch-2';
   script.onerror=()=>statusBox.textContent='Map unavailable. Reload to retry.';
   document.body.append(script);
 }).catch(err=>{

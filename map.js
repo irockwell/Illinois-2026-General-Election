@@ -482,7 +482,6 @@
     key.lastElementChild.hidden = true;
     key.hidden = !toggle.checked;
     if (!toggle.checked) {
-      landTip.remove();
       if (hatchLayer) hatchLayer.remove();
       return;
     }
@@ -508,16 +507,24 @@
     hatchLayer.addTo(map);
   }
   // Hit-test the drawn polygons without intercepting precinct clicks.
-  const landTip = L.tooltip({direction:"top",offset:[0,-10]});
-  map.on("mousemove", function (e) {
-    if (!hatchLayer || !map.hasLayer(hatchLayer)) return;
+  function overHatching(e) {
+    if (!hatchLayer || !map.hasLayer(hatchLayer)) return false;
     const pt = new DOMPoint(e.layerPoint.x, e.layerPoint.y);
-    const county = hatchLayer.getLayers().find(l => l.getBounds().contains(e.latlng) &&
+    return hatchLayer.getLayers().some(l => l.getBounds().contains(e.latlng) &&
       l.getElement().isPointInFill(pt));
-    if (county) landTip.setLatLng(e.latlng).setContent("Unincorporated " + county.feature.properties.name).addTo(map);
-    else landTip.remove();
-  });
-  map.on("mouseout zoomstart", () => landTip.remove());
+  }
+  // A precinct can cross a town boundary without triggering another mouseover.
+  function updateHover(e) {
+    if (pinned) return;
+    const l = e.target;
+    const highlighted = l.options.color === HIGHLIGHT;
+    if (overHatching(e)) {
+      if (highlighted) layer.resetStyle(l);
+    } else if (!highlighted) {
+      l.setStyle({ weight: 2, color: HIGHLIGHT, opacity: 1 });
+      l.bringToFront();
+    }
+  }
   function updateOutlines() {
     var show = function (l, on) { if (on && !map.hasLayer(l)) l.addTo(map); if (!on && map.hasLayer(l)) map.removeLayer(l); };
     refreshInRace();
@@ -669,7 +676,8 @@
         return {fillColor:shade,fillOpacity:1,color:shade,weight:edgeWeight(),opacity:1};
       },
       onEachFeature: function (f, l) {
-        l.on("mouseover", function () { if (!pinned) { showInfo(f, false); l.setStyle({ weight: 2, color: HIGHLIGHT, opacity: 1 }); l.bringToFront(); } });
+        l.on("mouseover", function () { if (!pinned) showInfo(f, false); });
+        l.on("mouseover mousemove", updateHover);
         l.on("mouseout", function () { if (!pinned) { hideInfo(); layer.resetStyle(l); } });
         l.on("click", function (e) {
           L.DomEvent.stopPropagation(e);
