@@ -77,8 +77,7 @@
     if(innerWidth<=640)document.getElementById('controls').classList.add('collapsed');
     townOutline=L.geoJSON(t.geometry,{renderer:townRenderer,pane:'townBoundary',interactive:false,
       smoothFactor:0,style:selectedBorder}).addTo(map);
-    if(pinned){layer.resetStyle(pinned);pinned=null}
-    hideInfo();
+    clearHover();
     selectContest(contest.id,false);
     frame(townOutline.getBounds());
     search.blur();
@@ -414,6 +413,16 @@
     // The Chicago city outline is its own layer so it follows only its toggle, in every view
     var cityOnly = { type: "FeatureCollection", features: b.counties.features.filter(function (f) { return f.properties.faint; }) };
     var countiesOnly = { type: "FeatureCollection", features: b.counties.features.filter(function (f) { return !f.properties.faint; }) };
+    // One transparent target per county avoids flicker across precinct boundaries.
+    map.createPane("countyHover").style.zIndex = 452;
+    countyLayer = L.geoJSON(countiesOnly, {
+      pane:"countyHover", renderer:L.svg({pane:"countyHover"}),
+      style:{color:HIGHLIGHT,weight:2,opacity:0,fill:true,fillOpacity:0},
+      onEachFeature(f,l) {
+        const id = f.properties.n;
+        bindResults(l, isPinned => showCountyInfo(id, isPinned), true);
+      }
+    });
     outline.chicago = lineLayer(cityOnly, chicagoBorder);
     outline.counties = lineLayer(countiesOnly, function (f) {
       // Each border line is drawn once and lists the counties on either side of it (built in
@@ -449,14 +458,7 @@
     });
     COUNTY_NAMES.forEach(function (d) {
       var m = L.marker(d.at, { pane: "countyLabels", interactive: false, keyboard: false,
-        icon: L.divIcon({ className: "county-label", html: '<button type="button" aria-label="Show ' + esc(d.name) + ' County results">' + esc(d.name) + '</button>' , iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(map);
-      const button = m.getElement().querySelector("button");
-      L.DomEvent.disableClickPropagation(button);
-      button.onclick = function () {
-        const focus = document.getElementById("focusCounty");
-        focus.value = d.c[0];
-        focus.dispatchEvent(new Event("change"));
-      };
+        icon: L.divIcon({ className: "county-label", html: "<span>" + esc(d.name) + "</span>", iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(map);
       m._counties = d.c; labelMarkers.counties.push(m);
     });
     map.on("zoomend", updateLabels);
@@ -495,12 +497,12 @@
       var show = cdAll && withResults[m._district];
       if (show && !map.hasLayer(m)) m.addTo(map); else if (!show && map.hasLayer(m)) map.removeLayer(m);
     });
-    var countyShow = !cdAll && z >= 8 && z <= 11, size = z <= 9 ? 11 : z <= 10 ? 13 : 15;
+    var countyShow = !cdAll && z >= 8 && z < 12, size = z <= 9 ? 11 : z <= 10 ? 13 : 15;
     labelMarkers.counties.forEach(function (m) {
       var el = m.getElement(); if (!el) return;
       el.style.display = countyShow ? "" : "none";
       el.style.opacity = anyOn(m._counties) ? "1" : "0.65";
-      el.querySelector("button").style.fontSize = size + "px";
+      el.querySelector("span").style.fontSize = size + "px";
     });
   }
 
@@ -670,8 +672,43 @@
     map.fitBounds(bounds,{animate:false,paddingTopLeft:small?[12,94]:[document.getElementById("leftcol").offsetWidth + 32,30],
       paddingBottomRight:small?[12,Math.min(258,innerHeight*.34)]:[50,30],maxZoom:14});
   }
+  let countyLayer, hovered, countyMode = false;
+  function clearHover() {
+    if (hovered) (countyMode ? countyLayer : layer).resetStyle(hovered);
+    hovered = pinned = null;
+    hideInfo();
+  }
+  function syncHover() {
+    const wide = !selectedTown && map.getZoom() < 12;
+    if (!countyLayer || wide === countyMode) return;
+    clearHover();
+    countyMode = wide;
+    if (wide) countyLayer.addTo(map);
+    else countyLayer.remove();
+  }
+  function bindResults(l, display, county) {
+    function highlight(pin) {
+      if (countyMode !== county) return;
+      clearHover();
+      if (county && !activeCounties[l.feature.properties.n]) return;
+      hovered = l;
+      if (pin) pinned = l;
+      display(pin);
+      l.setStyle({weight:pin ? 2.5 : 2,color:HIGHLIGHT,opacity:1});
+      l.bringToFront();
+    }
+    l.on("mouseover", () => { if (!pinned) highlight(false); });
+    l.on("mouseout", () => { if (!pinned && hovered === l) clearHover(); });
+    l.on("click", e => {
+      L.DomEvent.stopPropagation(e);
+      if (pinned === l) clearHover();
+      else highlight(true);
+    });
+  }
+  map.on("zoomend", syncHover);
   function render(zoom) {
-    pinned=null;hideInfo();
+    clearHover();
+    syncHover();
     if (layer) map.removeLayer(layer);
     var feats = [];
     keysOf(contest).forEach(function (key) {
@@ -687,14 +724,7 @@
         return {fillColor:shade,fillOpacity:1,color:shade,weight:edgeWeight(),opacity:1};
       },
       onEachFeature: function (f, l) {
-        l.on("mouseover", function () { if (!pinned) { showInfo(f, false); l.setStyle({ weight: 2, color: HIGHLIGHT, opacity: 1 }); l.bringToFront(); } });
-        l.on("mouseout", function () { if (!pinned) { hideInfo(); layer.resetStyle(l); } });
-        l.on("click", function (e) {
-          L.DomEvent.stopPropagation(e);
-          if (pinned === l) { pinned = null; layer.resetStyle(l); hideInfo(); return; }
-          if (pinned) layer.resetStyle(pinned);
-          pinned = l; l.setStyle({ weight: 2.5, color: HIGHLIGHT, opacity: 1 }); l.bringToFront(); showInfo(f, true);
-        });
+        bindResults(l, isPinned => showInfo(f, isPinned), false);
       }
     }).addTo(map);
     if (zoom && feats.length) {
@@ -708,7 +738,7 @@
     }
     document.getElementById("results").scrollTop = 0;
   }
-  map.on("click", function () { if (pinned) { layer.resetStyle(pinned); pinned = null; hideInfo(); } });
+  map.on("click", function () { if (pinned) clearHover(); });
   // Edges get slightly heavier from zoom 12; restyle only when crossing that line
   var lastWeight = null;
   map.on("zoomend", function () {
@@ -840,6 +870,40 @@
     return COUNTY_LABEL[id] || id;
   }
 
+  function showCountyInfo(id, isPinned) {
+    let cands = contest.cands, colors = candColor, votes = contest.byCounty?.[id] || [];
+    if (contest.all) {
+      const totals = new Map();
+      for (const part of contest.parts) {
+        part.byCounty[id]?.forEach((v,j) => {
+          const party = part.cands[j].party || "IND";
+          totals.set(party, (totals.get(party) || 0) + v);
+        });
+      }
+      cands = Array.from(totals.keys(), party => ({name:PARTY_NAME[party] || party,party}));
+      colors = cands.map(c => PARTY_COLOR[c.party] || FALLBACK[0]);
+      votes = Array.from(totals.values());
+    }
+    const sum = votes.reduce((a,b) => a+b, 0);
+    const order = votes.map((_,i) => i).sort((a,b) => votes[b]-votes[a]);
+    const box = document.getElementById("info");
+    box.innerHTML = (isPinned ? '<span class="pin">pinned · click to unpin</span>' : "") +
+      "<h3>" + esc(countyLabel(id)) + ' County</h3><div class="meta">' + esc(title(contest)) +
+      "<br>" + (sum ? fmt.format(sum) + " candidate votes" : "No results for this race in this county") +
+      "</div>" + (sum ? "<table>" + voteTable([sum,...votes], cands, colors, sum, order) : "");
+    box.style.display = "block";
+  }
+  function voteTable(row, cands, colors, sum, order) {
+    let html = "";
+    order.forEach(function (j) {
+      if (!row[j + 1] && (cands[j].party === "WRI" || cands.length > 3)) return;
+      var share = sum ? row[j + 1] / sum : 0;
+      html += "<tr><td>" + esc(cands[j].name) + '<div class="bar" style="width:' + (share * 100) + "%;background:" + colors[j] +
+        '"></div></td><td class="r">' + fmt.format(Math.round(row[j + 1])) + '</td><td class="r"><b>' + (sum ? pct(share) : "–") + "</b></td></tr>";
+    });
+    html += "</table>";
+    return html;
+  }
   function showInfo(f, isPinned) {
     var p = f.properties, cell = cellOf(contest, p.id), c = cell.c, row = cell.r, colors = colorsFor(c);
     var base = p.p ? byId[p.p].properties : p;
@@ -853,13 +917,7 @@
       (p.shared ? " · part in " + OFFICE_LABEL[c.office] + " " + p.d
            : contest.all ? " · " + OFFICE_LABEL[c.office] + " " + c.district : "") +
       "<br>" + fmt.format(Math.round(row[0])) + (selectedTown && townData.areas[selectedTown.n][p.id][0]<1?" estimated":"") + " candidate votes</div><table>";
-    order.forEach(function (j) {
-      if (!row[j + 1] && (c.cands[j].party === "WRI" || c.cands.length > 3)) return;
-      var share = sum ? row[j + 1] / sum : 0;
-      html += "<tr><td>" + esc(c.cands[j].name) + '<div class="bar" style="width:' + (share * 100) + "%;background:" + colors[j] +
-        '"></div></td><td class="r">' + fmt.format(Math.round(row[j + 1])) + '</td><td class="r"><b>' + (sum ? pct(share) : "–") + "</b></td></tr>";
-    });
-    html += "</table>";
+    html += voteTable(row, c.cands, colors, sum, order);
     var src=DATA.results.sources[base.src];
     html+='<div class="meta" style="margin-top:6px">Boundary · '+(src?esc(src.city||src.county)+" · "+esc(src.updated):"2024 statewide file")+'</div>';
     var box = document.getElementById("info"); box.innerHTML = html; box.style.display = "block";
