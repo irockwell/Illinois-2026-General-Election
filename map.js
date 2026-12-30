@@ -213,7 +213,7 @@
     var z = map.getZoom(), min = z < 9.75 ? 60 : z < 10.75 ? 20 : z < 11.75 ? 6 : 0;
     var bounds = map.getBounds().pad(0.2), boxes = [];
     placeMarkers.forEach(function (p) {
-      var on = p.room*256*Math.pow(2,z)/360 >= Math.max(p.name.length*7+6,p.name.length*8+8) && z < 14.5 && (z>=9.75 || p.a>=(z<7?220:z<8?95:40)) && p.a >= min && bounds.contains(p.m.getLatLng());
+      var on = !p.hidden && p.room*256*Math.pow(2,z)/360 >= Math.max(p.name.length*7+6,p.name.length*8+8) && z < 14.5 && (z>=9.75 || p.a>=(z<7?220:z<8?95:40)) && p.a >= min && bounds.contains(p.m.getLatLng());
       if (on) {
         var pt = map.latLngToContainerPoint(p.m.getLatLng()), name = p.m.options.icon.options.html;
         var w = (name.length - 13) * 6.4 + 8, h = 16;  // minus the <span></span> wrapper
