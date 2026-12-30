@@ -307,6 +307,10 @@
     return (c._colors = colors);
   }
 
+  function singleCounty() {
+    const checked = DATA.results.counties.filter(c => activeCounties[c.id]);
+    return checked.length === 1 ? checked[0] : null;
+  }
   function buildControls() {
     ["cd", "sd", "hd"].forEach(function (o) {
       var opt = document.createElement("option");
@@ -332,17 +336,26 @@
     var box = document.getElementById("counties"), allLink = document.getElementById("all-counties");
     var focus=document.getElementById("focusCounty");
     DATA.results.counties.forEach(function(c){focus.add(new Option(c.label,c.id))});
-    focus.onchange=function(){var previous=selectedTown;resetTown();if(previous){var value=focus.value;selectContest(contest.id,false);focus.value=value;}
-      if(innerWidth<=640)document.getElementById("controls").classList.add("collapsed");
-      var bounds=L.latLngBounds([]);
-      outline.counties.eachLayer(function(l){if(!focus.value||l.feature.properties.n===focus.value)bounds.extend(l.getBounds())});
+    focus.onchange = function () {
+      const id = focus.value;
+      box.querySelectorAll("input").forEach(i => {
+        i.checked = activeCounties[i.dataset.c] = !id || i.dataset.c === id;
+      });
+      countiesChanged();
+      if (innerWidth <= 640) document.getElementById("controls").classList.add("collapsed");
+      const bounds = L.latLngBounds([]);
+      outline.counties.eachLayer(l => {
+        if (!id || l.feature.properties.n === id) bounds.extend(l.getBounds());
+      });
       frame(bounds);
     };
     var CHECKBOX_LABEL = { suburban_cook: "Cook (Suburban)" };  // March's wording
-    function countiesChanged() { if(selectedTown){resetTown();selectContest(contest.id,true);}
+    function countiesChanged() {
+      resetTown();
+      focus.value = singleCounty()?.id || "";
       // As on March: "Deselect all" while any county is checked, "Select all" when none are
       allLink.textContent = DATA.results.counties.some(function (c) { return activeCounties[c.id]; }) ? "Deselect all" : "Select all";
-      render(false); updateOutlines();
+      selectContest(contest.id, false);
     }
     DATA.results.counties.forEach(function (c) {
       var l = document.createElement("label");
@@ -436,7 +449,14 @@
     });
     COUNTY_NAMES.forEach(function (d) {
       var m = L.marker(d.at, { pane: "countyLabels", interactive: false, keyboard: false,
-        icon: L.divIcon({ className: "county-label", html: "<span>" + d.name + "</span>", iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(map);
+        icon: L.divIcon({ className: "county-label", html: '<button type="button" aria-label="Show ' + esc(d.name) + ' County results">' + esc(d.name) + '</button>' , iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(map);
+      const button = m.getElement().querySelector("button");
+      L.DomEvent.disableClickPropagation(button);
+      button.onclick = function () {
+        const focus = document.getElementById("focusCounty");
+        focus.value = d.c[0];
+        focus.dispatchEvent(new Event("change"));
+      };
       m._counties = d.c; labelMarkers.counties.push(m);
     });
     map.on("zoomend", updateLabels);
@@ -478,8 +498,9 @@
     var countyShow = !cdAll && z >= 8 && z <= 11, size = z <= 9 ? 11 : z <= 10 ? 13 : 15;
     labelMarkers.counties.forEach(function (m) {
       var el = m.getElement(); if (!el) return;
-      el.style.display = countyShow && anyOn(m._counties) ? "" : "none";
-      var span = el.querySelector("span"); if (span) span.style.fontSize = size + "px";
+      el.style.display = countyShow ? "" : "none";
+      el.style.opacity = anyOn(m._counties) ? "1" : "0.65";
+      el.querySelector("button").style.fontSize = size + "px";
     });
   }
 
@@ -610,7 +631,7 @@
       loadedOffices.add(office);
     }
     if(innerWidth<=640)document.getElementById("controls").classList.add("collapsed");
-    document.getElementById("focusCounty").value="";
+    document.getElementById("focusCounty").value = selectedTown ? "" : singleCounty()?.id || "";
     if(!DATA.contestById[id])return; contest = localContest(DATA.contestById[id]);
     if (!contest) return;
     if (location.hash.slice(1) !== id) {try{history.replaceState(null, "", "#" + id)}catch(e){location.hash=id}}
@@ -679,7 +700,13 @@
     if (zoom && feats.length) {
       frame(layer.getBounds());
     }
-    document.getElementById('results').classList.remove('estimated');renderResults(); if(selectedTown)townSummary();
+    document.getElementById('results').classList.remove('estimated');renderResults();
+    if (selectedTown) townSummary();
+    else {
+      const county = singleCounty();
+      if (county) document.querySelector("#results h2").prepend(county.label + " County · ");
+    }
+    document.getElementById("results").scrollTop = 0;
   }
   map.on("click", function () { if (pinned) { layer.resetStyle(pinned); pinned = null; hideInfo(); } });
   // Edges get slightly heavier from zoom 12; restyle only when crossing that line

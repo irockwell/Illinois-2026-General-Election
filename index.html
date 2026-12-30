@@ -726,8 +726,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
                  0 -1px 0 #fff, 0 1px 0 #fff, -1px 0 0 #fff, 1px 0 0 #fff, 0 0 4px #fff; }
   .county-label { background: none !important; border: none !important; box-shadow: none !important;
     width: 0 !important; height: 0 !important; overflow: visible !important; }
-  .county-label span { display: inline-block; width: max-content; transform: translate(-50%, -50%);
-    color: #1a1a2e; font-weight: 800; font-style: italic; white-space: nowrap; pointer-events: none;
+  .county-label button:hover, .county-label button:focus-visible { text-decoration: underline; }
+  .county-label button { background: transparent; border: 0; padding: 4px; cursor: pointer; font: inherit; display: inline-block; width: max-content; transform: translate(-50%, -50%);
+    color: #1a1a2e; font-weight: 800; font-style: italic; white-space: nowrap; pointer-events: auto;
     text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff,
                  0 -1px 0 #fff, 0 1px 0 #fff, -1px 0 0 #fff, 1px 0 0 #fff; }
 
@@ -829,7 +830,7 @@ details{margin:8px 0 2px}summary{cursor:pointer;font-weight:600}details p{margin
     <!-- Counties and outline toggles follow the March map -->
     <div class="section">
       <div class="label">Counties <button class="linkbtn" id="all-counties">Deselect all</button></div>
-      <select id="focusCounty" aria-label="Zoom to county"><option value="">View Illinois</option></select>
+      <select id="focusCounty" aria-label="Show results by county"><option value="">View Illinois</option></select>
       <details><summary>Filter counties</summary><div class="checks" id="counties"></div></details>
     </div>
     <div class="section">
@@ -881,5 +882,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-<script src="leaflet.js"></script><script src="loader.js?v=shared-lines-1"></script></body>
+<script src="leaflet.js"></script><script src="loader.js?v=county-click-1"></script></body>
 </html>
