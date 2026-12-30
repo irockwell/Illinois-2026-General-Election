@@ -801,9 +801,6 @@ details{margin:8px 0 2px}summary{cursor:pointer;font-weight:600}details p{margin
 <div id="map"></div>
 <div id="loading" role="status">Loading Illinois precincts…</div>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">            <defs><pattern id="landHatch" patternUnits="userSpaceOnUse" width="9" height="9">
-              <path d="M-1 1L1 -1M0 9L9 0M8 10L10 8" stroke="#303844" stroke-opacity=".48" stroke-width="1.4"/>
-            </pattern></defs></svg>
 <div id="leftcol">
 <div id="controls" class="panel">
   <button id="toggle" class="linkbtn">Options</button>
@@ -837,12 +834,6 @@ details{margin:8px 0 2px}summary{cursor:pointer;font-weight:600}details p{margin
     <div class="section">
       <div class="stack">
         <label><input type="checkbox" id="ov-munis"> Chicagoland Municipalities</label>
-        <div id="hatchKey" hidden style="margin:3px 0 5px 20px;font-size:11px">
-          <span><svg width="26" height="12" style="vertical-align:middle" aria-hidden="true">
-
-            <rect width="26" height="12" fill="url(#landHatch)"/>
-          </svg> Unincorporated land</span><span hidden>Hatching unavailable. Toggle again to retry.</span>
-        </div>
         <label><input type="checkbox" id="ov-cas"> Chicago Community Areas</label>
         <label><input type="checkbox" id="ov-wards"> Chicago Wards</label>
         <label><input type="checkbox" id="ov-chicago" checked> Chicago Outline</label>
@@ -889,5 +880,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-<script src="leaflet.js"></script><script src="loader.js?v=hatch-2"></script></body>
+<script src="leaflet.js"></script><script src="loader.js?v=town-lines-2"></script></body>
 </html>

@@ -18,8 +18,6 @@ County and district totals include unmapped votes. Across contests, these includ
 
 ## Geography and credits
 
-The Chicagoland Municipalities toggle hatches approximate unincorporated areas in Cook, DuPage, Kane, Lake, McHenry and Will counties. The overlay subtracts named municipal boundaries and Illinois DOT town polygons from county boundaries. Very small slivers are omitted. Boundary dates and simplification can affect the edges. Hatching does not change vote totals.
-
 - [21MetcalfJ's Illinois precinct geography](https://github.com/21MetcalfJ/2024Precincts/tree/main/states/Illinois), including county GIS and [Redistricting Data Hub](https://redistrictingdatahub.org/) sources. Newer local polygons cover 14 county jurisdictions and three cities. Publication and edit dates do not guarantee election-day boundaries. Name matches, combined reporting areas and district clipping are approximate.
 - [Illinois DOT Towns](https://gis1.dot.illinois.gov/arcgis/rest/services/MapBase/ILBoundaries/MapServer/9), U.S. Census Bureau 2020 block populations and 2026 TIGER/Line State House boundaries, and the original Chicagoland district and municipal overlays.
 - Kendall precincts © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), via [Kendall County](https://geodata.kendallcountyil.gov/catalog/vector/osm-political-areas.html), available [separately](kendall.json) under ODbL.
