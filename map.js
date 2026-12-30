@@ -608,7 +608,7 @@
   function frame(bounds) {
     if(!bounds.isValid()) return;
     var small=window.innerWidth<=640;
-    map.fitBounds(bounds,{animate:false,paddingTopLeft:small?[12,94]:[302,30],
+    map.fitBounds(bounds,{animate:false,paddingTopLeft:small?[12,94]:[document.getElementById("leftcol").offsetWidth + 32,30],
       paddingBottomRight:small?[12,Math.min(258,innerHeight*.34)]:[50,30],maxZoom:14});
   }
   function render(zoom) {

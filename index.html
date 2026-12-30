@@ -691,10 +691,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   /* Left column: controls on top, results at the bottom. The results box takes whatever height
      is left and scrolls inside itself, so it never covers the controls. */
-  #leftcol { position: absolute; top: 10px; left: 10px; bottom: 10px; width: 270px; z-index: 1000;
+  #leftcol { position: absolute; top: 10px; left: 10px; bottom: 10px; width: 300px; z-index: 1000;
     display: flex; flex-direction: column; justify-content: space-between; gap: 10px; pointer-events: none; }
   #leftcol > .panel { position: relative; pointer-events: auto; }
-  #controls { flex: 0 0 auto; max-height: calc(100% - 120px); overflow-y: auto; padding: 12px 14px; }
+  #controls { flex: 0 0 auto; max-height: calc(100% - min(180px, 35vh)); overflow-y: auto; padding: 12px 14px; }
   #controls h1 { font-size: 15px; line-height: 1.25; }
   #controls .sub { color: var(--muted); font-size: 11px; margin: 2px 0 8px; }
   .section { padding: 8px 0; border-top: 1px solid var(--line); }
@@ -810,7 +810,7 @@ details{margin:8px 0 2px}summary{cursor:pointer;font-weight:600}details p{margin
     <div id="townPicker" class="section">
       <label for="townSearch">City, town or village</label>
       <div style="display:flex;gap:6px"><input id="townSearch" autocomplete="off" placeholder="Search Illinois…" type="text"><button class="linkbtn" id="townClear" hidden>Clear</button></div>
-      <div id="townMatches" hidden></div><div class="townHint">Shared precincts use 2020 population estimates.</div>
+      <div id="townMatches" hidden></div>
     </div>
     <div class="street"><label for="colorOpacity">Precinct opacity</label> <output id="opacityValue"></output>
       <input id="colorOpacity" type="range" min="0" max="100" value="65">
