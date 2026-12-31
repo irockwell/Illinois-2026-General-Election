@@ -828,8 +828,8 @@ details{margin:8px 0 2px}summary{cursor:pointer;font-weight:600}details p{margin
     </div>
     <!-- Counties and outline toggles follow the March map -->
     <div class="section">
-      <div class="label">Counties <button class="linkbtn" id="all-counties">Deselect all</button></div>
-      <select id="focusCounty" aria-label="Show results by county"><option value="">View Illinois</option></select>
+      <div class="label">Counties <button class="linkbtn" id="all-counties">Deselect all</button> <button type="button" class="linkbtn" id="zoom-illinois" title="Zoom out to Illinois">Zoom out</button></div>
+      <select id="focusCounty" aria-label="Show results by county"><option value="">All counties</option></select>
       <details><summary>Filter counties</summary><div class="checks" id="counties"></div></details>
     </div>
     <div class="section">
@@ -882,5 +882,5 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
-<script src="leaflet.js"></script><script src="local-results.js?v=town-first-1"></script><script src="loader.js?v=tile-grid-1"></script></body>
+<script src="leaflet.js"></script><script src="local-results.js?v=town-first-1"></script><script src="loader.js?v=zoom-out-1"></script></body>
 </html>

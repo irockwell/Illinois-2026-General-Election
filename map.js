@@ -367,6 +367,11 @@
     var box = document.getElementById("counties"), allLink = document.getElementById("all-counties");
     var focus=document.getElementById("focusCounty");
     DATA.results.counties.forEach(function(c){focus.add(new Option(c.label,c.id))});
+    document.getElementById("zoom-illinois").onclick = function () {
+      if (innerWidth <= 640) document.getElementById("controls").classList.add("collapsed");
+      clearHover();
+      frame(outline.counties.getBounds());
+    };
     focus.onchange = function () {
       const id = focus.value;
       box.querySelectorAll("input").forEach(i => {
