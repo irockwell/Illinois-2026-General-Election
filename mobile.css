@@ -24,3 +24,5 @@
 
 #selectedResults h2{font-size:13px;margin:6px 0 4px}
 #selectedResults:not([hidden]) + #hoverResults:not(:empty){margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#countySelection:not([hidden]) + #selectedResults:not([hidden]),
+#countySelection:not([hidden]) + #selectedResults[hidden] + #hoverResults:not(:empty){margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
