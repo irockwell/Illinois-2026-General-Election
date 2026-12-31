@@ -529,7 +529,7 @@
   function refreshInRace() {
     inRace = { wards: {}, cas: {} };
     if (!contest) return;
-    keysOf(contest).forEach(function (key) {
+    keysOf(mapContest()).forEach(function (key) {
       var f = byId[key]; if (!f) return;
       var p = f.properties.p ? byId[f.properties.p].properties : f.properties;
       if (p.n.startsWith("City of Chicago")) {
@@ -553,7 +553,7 @@
     // District numbers in the U.S. House all-districts view (districts with results only);
     // county names give way there, as county borders do
     var cdAll = !!(contest && contest.id === "cd-all"), withResults = {};
-    if (cdAll) contest.parts.forEach(function (c) { withResults[c.district] = true; });
+    if (cdAll) mapContest().parts.forEach(function (c) { withResults[c.district] = true; });
     districtBoxes = [];
     labelMarkers.cd.forEach(function (m) {
       const radius = m.clearance * map.options.crs.scale(z) / 360;
@@ -645,6 +645,10 @@
 
   // ── Contest selection and drawing ────────────────────────────────────────
   var townData=window.townData;
+  // Town selections narrow the results panel only. Wards retain their filter.
+  function mapContest() {
+    return selectedTown && !selectedTown.ward ? DATA.contestById[contest.id] : contest;
+  }
   function localContest(c){
     if(!selectedTown)return c;
     const weights=townData.areas[selectedTown.n];
@@ -786,7 +790,7 @@
     }
     l.on("mouseover", e => { if (!pinned) highlight(false,e); });
     if(!county)l.on("mousemove",e=>{
-      if (!pinned && hovered===l && !selectedTown) updateLocalPanel(l.feature,e.latlng);
+      if (!pinned && hovered===l && !selectedTown?.ward) updateLocalPanel(l.feature,e.latlng);
     });
     l.on("mouseout", () => { if (!pinned && hovered === l) clearHover(); });
     l.on("click", e => {
@@ -807,16 +811,15 @@
     syncHover();
     if (layer) map.removeLayer(layer);
     var feats = [];
-    keysOf(contest).forEach(function (key) {
+    keysOf(mapContest()).forEach(function (key) {
       if (!selectedTown && !activeCounties[countyOf(key)]) return;
       var f=byId[key];
-      const cut=selectedTown && townData.areas[selectedTown.n][key][1];
-      if(f)feats.push(cut?{...f,geometry:cut}:f);
+      if(f)feats.push(f);
     });
     layer = L.geoJSON({ type: "FeatureCollection", features: feats }, {
       renderer: renderer, smoothFactor: contest.district || contest.all ? 0 : 0.5,
       style: function (f) {
-        var cell = cellOf(contest, f.properties.id), shade = rowShade(cell.r, colorsFor(cell.c));
+        var cell = cellOf(mapContest(), f.properties.id), shade = rowShade(cell.r, colorsFor(cell.c));
         return {fillColor:shade,fillOpacity:1,color:shade,weight:edgeWeight(),opacity:1};
       },
       onEachFeature: function (f, l) {
@@ -1009,7 +1012,7 @@
   }
   function updateLocalPanel(f,point) {
     const panel=document.getElementById("hoverAreas");
-    if(!panel || selectedTown)return;
+    if(!panel || selectedTown?.ward)return;
     const key=f.properties.id;
     const base=f.properties.p || key;
     const ward=base.match(/^cook\|CITYOFCHICAGOWARD(\d+)PRECINCT/);
@@ -1020,8 +1023,9 @@
     panel.dataset.place=label;
     panel.replaceChildren();
     if(!town)return;
-    const race=cellOf(contest,key).c;
+    const race=cellOf(mapContest(),key).c;
     for (const name of ward?[town,"Chicago Ward "+Number(ward[1])]:[town]) {
+      if (name===selectedTown?.n) continue;
       const shares=local.areas[name];
       const {votes,estimated}=localVotes(race,shares);
       const sum=votes.reduce((a,b)=>a+b,0);
@@ -1039,9 +1043,8 @@
     var order = row.slice(1).map(function (v, j) { return j; }).sort(function (a, b) { return row[b + 1] - row[a + 1]; });
     var wp = /^CHICAGO (\d+)-(\d+)$/.exec(base.n);
     var name = wp ? "Ward " + wp[1] + ", Precinct " + wp[2] : base.n;
-    var muni = selectedTown && !selectedTown.ward ? " · "+esc(selectedTown.n) : "";
     var html = (isPinned ? '<span class="pin">pinned · click to unpin</span>' : "") +
-      "<h3>" + esc(name) + "</h3><div class=\"meta\">" + esc(countyLabel(base.c)) + muni +
+      "<h3>" + esc(name) + "</h3><div class=\"meta\">" + esc(countyLabel(base.c)) +
       (p.shared ? " · part in " + OFFICE_LABEL[c.office] + " " + p.d
            : contest.all ? " · " + OFFICE_LABEL[c.office] + " " + c.district : "") +
       "<br>" + fmt.format(Math.round(row[0])) + " votes</div><table>";
