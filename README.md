@@ -30,3 +30,11 @@ Serve the repository root with `python3 -m http.server 8000` and open http://loc
 ## AI Disclosure
 
 [OpenAI Codex](https://github.com/codex) contributed to map development, data validation, testing, and deployment to GitHub Pages.
+
+## Local results and turnout
+
+At zoom 10 or closer, hovering over a precinct shows its race results and the municipality under the pointer. Chicago also shows ward results. Search for “Ward 4” or click an enabled ward label to filter. When a place is selected, the left panel retains its results and hovering shows the full reporting unit for that race. District races only count votes for the indicated district.
+
+Turnout measures ballots cast divided by registered voters across the entire election. The [Illinois State Board of Elections official report](https://www.elections.il.gov/Downloads/ElectionOperations/VoteTotals/2026GEOfficialVote.pdf) supplies the 102 county totals in turnout-counties.json. Precinct turnout comes from the separate registration and ballot records in the state precinct returns. Municipal estimates apply 2020 population weights once per whole precinct. The Chicago jurisdiction total reconciles with suburban Cook against both county totals. Ten Chicago precincts report more ballots than registered voters. Their individual rates and affected ward rates are suppressed. Local counts may differ from county aggregates.
+
+Run `python3 build_local_results.py DIRECTORY` with the state precinct download page saved as ilvotes.html and each jurisdiction CSV as raw/ID.csv. This regenerates the local results and geometry indexes from those files and the existing town sections.

@@ -19,12 +19,13 @@ async function loadSection(key){
     console.error(err);
   }
 }
-readSection('base').then(([data,towns,direct])=>{
+Promise.all([readSection('base'), readSection('local-results')]).then(([[data,towns,direct],local])=>{
+  window.localResults=local;
   window.returnsData=data;
   window.illinoisTowns=towns;
   window.townData={areas:{},direct};
   const script=document.createElement('script');
-  script.src='map.js?v=yellow-1';
+  script.src='map.js?v=local-1';
   script.onerror=()=>statusBox.textContent='Map unavailable. Reload to retry.';
   document.body.append(script);
 }).catch(err=>{
