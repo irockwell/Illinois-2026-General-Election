@@ -25,7 +25,7 @@
     return palettes.get(color);
   }
   var NO_VOTES = "#cfd2d8";
-  var HIGHLIGHT = "#ff8a00";  // outline of the hovered or pinned precinct
+  const COUNTY_HIGHLIGHT = "#ff8a00";
 
   function mix(hex, t) {
     var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
@@ -421,7 +421,7 @@
     map.createPane("countyHover").style.zIndex = 452;
     countyLayer = L.geoJSON(countiesOnly, {
       pane:"countyHover", renderer:L.svg({pane:"countyHover"}),
-      style:{color:HIGHLIGHT,weight:2,opacity:0,fill:true,fillOpacity:0},
+      style:{color:COUNTY_HIGHLIGHT,weight:2,opacity:0,fill:true,fillOpacity:0},
       onEachFeature(f,l) {
         const id = f.properties.n;
         bindResults(l, isPinned => showCountyInfo(id, isPinned), true);
@@ -705,9 +705,16 @@
     map.fitBounds(bounds,{animate:false,paddingTopLeft:small?[12,94]:[document.getElementById("leftcol").offsetWidth + 32,30],
       paddingBottomRight:small?[12,Math.min(258,innerHeight*.34)]:[50,30],maxZoom:14});
   }
+  // Keep the primary map's yellow independent of the precinct opacity slider.
+  map.createPane("precinctHighlight").style.cssText = "z-index:456;pointer-events:none";
+  const precinctHighlight = L.polygon([], {
+    pane:"precinctHighlight", renderer:L.svg({pane:"precinctHighlight"}),
+    color:"#ffff00", weight:3, opacity:1, fill:false, interactive:false
+  });
   let countyLayer, hovered, countyMode = false;
   function clearHover() {
-    if (hovered) (countyMode ? countyLayer : layer).resetStyle(hovered);
+    if (hovered && countyMode) countyLayer.resetStyle(hovered);
+    precinctHighlight.remove();
     hovered = pinned = null;
     hideInfo();
   }
@@ -727,8 +734,13 @@
       hovered = l;
       if (pin) pinned = l;
       display(pin);
-      l.setStyle({weight:pin ? 2.5 : 2,color:HIGHLIGHT,opacity:1});
-      l.bringToFront();
+      if (county) {
+        l.setStyle({weight:pin ? 2.5 : 2,color:COUNTY_HIGHLIGHT,opacity:1});
+        l.bringToFront();
+      } else {
+        precinctHighlight.options.smoothFactor = l.options.smoothFactor;
+        precinctHighlight.setLatLngs(l.getLatLngs()).addTo(map);
+      }
     }
     l.on("mouseover", () => { if (!pinned) highlight(false); });
     l.on("mouseout", () => { if (!pinned && hovered === l) clearHover(); });
@@ -778,7 +790,7 @@
     var w = edgeWeight();
     if (!layer || w === lastWeight) return;
     lastWeight = w;
-    layer.eachLayer(function (l) { if (l !== pinned) layer.resetStyle(l); });
+    layer.eachLayer(function (l) { layer.resetStyle(l); });
   });
 
   // ── Panels ───────────────────────────────────────────────────────────────
