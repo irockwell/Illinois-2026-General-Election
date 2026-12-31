@@ -222,8 +222,22 @@
   function edgeWeight() { return map.getZoom() > 12 ? 1.5 : 1; }  // as on the March map
   // Esri light gray canvas (CARTO's basemaps now require an API key)
   const credit='&copy; Esri, HERE, Garmin, <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{subdomains:"abcd",maxZoom:14,attribution:credit}).addTo(map);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{subdomains:"abcd",minZoom:15,maxZoom:19,attribution:credit}).addTo(map);
+  // One grid avoids a gap between separate minZoom/maxZoom layers at fractional zoom.
+  // The custom wheel handler ends with a nonanimated view reset. Keep loaded
+  // parent/child tiles so Leaflet can scale and prune them as replacements arrive.
+  const StreetTiles = L.TileLayer.extend({
+    getEvents() {
+      const events = L.TileLayer.prototype.getEvents.call(this);
+      delete events.viewprereset;
+      return events;
+    },
+    getTileUrl({x,y,z}) {
+      const service = z < 15 ? "Canvas/World_Light_Gray_Base" : "World_Street_Map";
+      return "https://server.arcgisonline.com/ArcGIS/rest/services/" + service +
+        "/MapServer/tile/" + z + "/" + y + "/" + x;
+    }
+  });
+  new StreetTiles("", {maxZoom:19, attribution:credit}).addTo(map);
   map.createPane("outlines"); map.getPane("outlines").style.zIndex = 450; map.getPane("outlines").style.pointerEvents = "none";
   map.createPane("labels"); map.getPane("labels").style.zIndex = 460; map.getPane("labels").style.pointerEvents = "none";
   // Place names are drawn as text from our municipality data (not label tiles, which blur when
@@ -235,7 +249,7 @@
       placeMarkers.push({ room:p.room, a: p.a, name: p.n, m: L.marker([p.lat, p.lng], { pane: "labels", interactive: true, title:p.n, keyboard: false,
         icon: L.divIcon({ className: "place" + (big ? " big" : ""), html: "<span>" + esc(p.n) + "</span>", iconSize: null }) }).on("click",function(){fitTown(p)}) });
     });
-    map.on("zoomend moveend", updatePlaces); updatePlaces();
+    map.on("moveend", updatePlaces); updatePlaces();
   }
   let districtBoxes = [];
   function updatePlaces() {
