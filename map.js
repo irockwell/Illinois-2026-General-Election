@@ -772,6 +772,12 @@
     l.on("mouseout", () => { if (!pinned && hovered === l) clearHover(); });
     l.on("click", e => {
       L.DomEvent.stopPropagation(e);
+      if (county) {
+        clearHover();
+        if (innerWidth <= 640) document.getElementById("controls").classList.add("collapsed");
+        frame(l.getBounds());
+        return;
+      }
       if (pinned === l) clearHover();
       else highlight(true,e);
     });

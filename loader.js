@@ -25,7 +25,7 @@ Promise.all([readSection('base'), readSection('local-results')]).then(([[data,to
   window.illinoisTowns=towns;
   window.townData={areas:{},direct};
   const script=document.createElement('script');
-  script.src='map.js?v=town-first-1';
+  script.src='map.js?v=county-zoom-1';
   script.onerror=()=>statusBox.textContent='Map unavailable. Reload to retry.';
   document.body.append(script);
 }).catch(err=>{
