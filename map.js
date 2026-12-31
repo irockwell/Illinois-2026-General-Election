@@ -1024,7 +1024,8 @@
     html+=turnoutLine(local.units[base.id],"Precinct ");
     var src=DATA.results.sources[base.src];
     html+='<div class="meta" style="margin-top:6px">Boundary · '+(src?esc(src.city||src.county)+" · "+esc(src.updated):"2024 statewide file")+'</div>';
-    var box = document.getElementById("info"); box.innerHTML = html + '<div id="hoverAreas"></div>'; box.style.display = "block";
+    var box = document.getElementById("info"); box.innerHTML = '<div id="hoverAreas"></div>' + html;
+    box.scrollTop = 0; box.style.display = "block";
     updateLocalPanel(f,point);
   }
   function hideInfo() { document.getElementById("info").style.display = "none"; }
