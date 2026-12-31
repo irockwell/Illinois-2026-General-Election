@@ -645,7 +645,7 @@
 
   // ── Contest selection and drawing ────────────────────────────────────────
   var townData=window.townData;
-  // Town selections narrow the results panel only. Wards retain their filter.
+  // Town selections narrow the upper-right results only. Wards retain their filter.
   function mapContest() {
     return selectedTown && !selectedTown.ward ? DATA.contestById[contest.id] : contest;
   }
@@ -679,7 +679,14 @@
     return turnoutLine(aggregateTurnout(local.units,local.areas[name]));
   }
   function townSummary(){
-    const box=document.getElementById('results');
+    const box=document.getElementById('selectedResults');
+    box.replaceChildren();
+    box.hidden = !selectedTown;
+    if (!selectedTown) { hideInfo(); return; }
+    renderResults(contest,box,true);
+    const info=document.getElementById('info');
+    info.style.display='block';
+    info.scrollTop=0;
     const n=selectedTown.n;
     const direct=townData.direct.includes(n);
     const keys=keysOf(contest);
@@ -829,9 +836,9 @@
     if (zoom && feats.length) {
       frame(layer.getBounds());
     }
-    document.getElementById('results').classList.remove('estimated');renderResults();
-    if (selectedTown) townSummary();
-    else {
+    renderResults(DATA.contestById[contest.id],document.getElementById('results'),false);
+    townSummary();
+    {
       const county = singleCounty();
       const heading=document.querySelector("#results h2");
       if (county) heading.prepend(county.label + " County · ");
@@ -874,13 +881,13 @@
     return html + '<div class="legend-scale">' + LIMITS.map(b => "<span>" + b + "</span>").join("") + "</div>";
   }
 
-  function renderAllResults() {
+  function renderAllResults(contest,box,isLocal) {
     // Votes by party across every district, then each district's leader (click to open it)
     var byParty = {}, rows = [], leadColors = {}, sum = 0;
     contest.parts.forEach(function (c) {
       var tot = new Array(c.cands.length).fill(0), any = false;
       c.counties.forEach(function (cid) {
-        if (!selectedTown && !activeCounties[cid]) return;
+        if (!isLocal && !activeCounties[cid]) return;
         any = true;
         c.byCounty[cid].forEach(function (v, j) { tot[j] += v; });
       });
@@ -896,11 +903,11 @@
                          share: tot[l.best] / t, opposed: c.cands.filter(function (x, j) { return x.party !== "WRI" && tot[j] > 0; }).length > 1 });
     });
     keysOf(contest).forEach(function (k) {
-      if (!selectedTown && !activeCounties[countyOf(k)]) return;
+      if (!isLocal && !activeCounties[countyOf(k)]) return;
       var cell = cellOf(contest, k), l = leaderOf(cell.r);
       if (l) { var p = cell.c.cands[l.best].party; leadColors[colorsFor(cell.c)[l.best]] = PARTY_NAME[p] || p || "Other"; }
     });
-    var html = "<h2>" + esc(title(contest)) + '</h2><div class="note" style="margin:-3px 0 6px">' + (selectedTown?(selectedTown.ward?'Votes within the ward':'Votes within the municipality'):'Votes cast in the selected counties') + '</div>';
+    var html = "<h2>" + esc(title(contest)) + '</h2><div class="note" style="margin:-3px 0 6px">' + (isLocal?(selectedTown.ward?'Votes within the ward':'Votes within the municipality'):'Votes cast in the selected counties') + '</div>';
     Object.keys(byParty).sort(function (a, b) { return a === "WRI" ? 1 : b === "WRI" ? -1 : byParty[b] - byParty[a]; })
       .forEach(function (p) {
         if (!byParty[p]) return;
@@ -910,23 +917,22 @@
       });
     var ramps = Object.keys(leadColors).map(function (col) { return [col, leadColors[col]]; })
       .sort(function (a, b) { return a[1] < b[1] ? -1 : 1; });
-    html += legendRamps(ramps);
+    if (!isLocal) html += legendRamps(ramps);
     html += '<div class="note" style="margin-top:8px">Leader in each district (click to open)</div>';
     rows.sort(function (a, b) { return a.c.district - b.c.district; }).forEach(function (r) {
       html += '<div class="cand dist" data-id="' + r.c.id + '" style="cursor:pointer"><span class="sw" style="background:' + r.color + '"></span>' +
         '<span class="nm" title="' + esc(r.name) + '">' + r.c.district + ". " + esc(r.name) + (r.party ? ' <span class="pt">' + esc(r.party) + "</span>" : "") +
         '</span><span class="v"></span><span class="pc">' + (r.opposed ? pct(r.share) : "unopp.") + "</span></div>";
     });
-    var box = document.getElementById("results");
     box.innerHTML = rows.length ? html : "<h2>" + esc(title(contest)) + '</h2><div class="note">No selected county votes in these contests.</div>';
     box.querySelectorAll(".dist").forEach(function (d) { d.onclick = function () { selectContest(d.dataset.id, true); }; });
   }
 
-  function renderResults() {
-    if (contest.all) return renderAllResults();
+  function renderResults(contest,box,isLocal) {
+    if (contest.all) return renderAllResults(contest,box,isLocal);
     var n = contest.cands.length, tot = new Array(n).fill(0), counties = [];
     contest.counties.forEach(function (cid) {
-      if (!selectedTown && !activeCounties[cid]) return;
+      if (!isLocal && !activeCounties[cid]) return;
       counties.push(cid);
       contest.byCounty[cid].forEach(function (v, j) { tot[j] += v; });
     });
@@ -946,10 +952,11 @@
       html += candRow(candColor[j], c.name, c.party, tot[j]);
     });
     if (writeIns) html += candRow(PARTY_COLOR.WRI, "Write-ins", "", writeIns);
+    if (isLocal) { box.innerHTML=html; return; }
     // Legend: shade ramps for candidates who lead somewhere on the map
     var leads = {};
     Object.keys(contest.rows).forEach(function (k) {
-      if (!selectedTown && !activeCounties[countyOf(k)]) return;
+      if (!isLocal && !activeCounties[countyOf(k)]) return;
       var r = contest.rows[k], b = 1;
       for (var j = 2; j < r.length; j++) if (r[j] > r[b]) b = j;
       if (r[b] > 0) leads[b - 1] = true;
@@ -966,7 +973,7 @@
       return "<p>"+esc(pair[0])+"<br>"+pair[1].map(function(v,j){return esc(contest.cands[j].name)+" "+fmt.format(v)}).join(" · ")+"</p>";
     }).join("")+"</details>";
     if (!counties.length) html = "<h2>" + esc(title(contest)) + '</h2><div class="note">No selected county votes in this contest.</div>';
-    document.getElementById("results").innerHTML = html;
+    box.innerHTML = html;
   }
 
   var COUNTY_LABEL = {};
@@ -991,13 +998,13 @@
     }
     const sum = votes.reduce((a,b) => a+b, 0);
     const order = votes.map((_,i) => i).sort((a,b) => votes[b]-votes[a]);
-    const box = document.getElementById("info");
+    const box = document.getElementById("hoverResults");
     box.innerHTML = (isPinned ? '<span class="pin">pinned · click to unpin</span>' : "") +
       "<h3>" + esc(countyLabel(id)) + ' County</h3><div class="meta">' + esc(title(contest)) +
       "<br>" + (sum ? fmt.format(sum) + " votes" : "No results for this race in this county") +
       "</div>" + (sum ? "<table>" + voteTable([sum,...votes], cands, colors, sum, order) : "");
     box.insertAdjacentHTML("beforeend",turnoutLine(local.counties[id],"County "));
-    box.style.display = "block";
+    document.getElementById("info").style.display = "block";
   }
   function voteTable(row, cands, colors, sum, order) {
     let html = "";
@@ -1012,7 +1019,7 @@
   }
   function updateLocalPanel(f,point) {
     const panel=document.getElementById("hoverAreas");
-    if(!panel || selectedTown?.ward)return;
+    if(!panel || (selectedTown && selectedTown.n!=="Chicago"))return;
     const key=f.properties.id;
     const base=f.properties.p || key;
     const ward=base.match(/^cook\|CITYOFCHICAGOWARD(\d+)PRECINCT/);
@@ -1022,7 +1029,7 @@
     if(panel.dataset.place===label)return;
     panel.dataset.place=label;
     panel.replaceChildren();
-    if(!town)return;
+    if(!town || (selectedTown && town!==selectedTown.n))return;
     const race=cellOf(mapContest(),key).c;
     for (const name of ward?[town,"Chicago Ward "+Number(ward[1])]:[town]) {
       if (name===selectedTown?.n) continue;
@@ -1052,9 +1059,12 @@
     html+=turnoutLine(local.units[base.id],"Precinct ");
     var src=DATA.results.sources[base.src];
     html+='<div class="meta" style="margin-top:6px">Boundary · '+(src?esc(src.city||src.county)+" · "+esc(src.updated):"2024 statewide file")+'</div>';
-    var box = document.getElementById("info"); box.innerHTML = '<div id="hoverAreas"></div>' + html;
+    var box = document.getElementById("info"); document.getElementById("hoverResults").innerHTML = '<div id="hoverAreas"></div>' + html;
     box.scrollTop = 0; box.style.display = "block";
     updateLocalPanel(f,point);
   }
-  function hideInfo() { document.getElementById("info").style.display = "none"; }
+  function hideInfo() {
+    document.getElementById("hoverResults").replaceChildren();
+    document.getElementById("info").style.display = selectedTown ? "block" : "none";
+  }
 })();

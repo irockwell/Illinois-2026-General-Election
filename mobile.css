@@ -21,3 +21,6 @@
 .ward-link span{pointer-events:auto;cursor:pointer}
 .ward-link span:hover{text-decoration:underline}
 @media(min-width:641px){#info{width:288px;max-height:calc(100vh - 22px);overflow:auto}}
+
+#selectedResults h2{font-size:13px;margin:6px 0 4px}
+#selectedResults:not([hidden]) + #hoverResults:not(:empty){margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
