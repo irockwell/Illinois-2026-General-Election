@@ -2,8 +2,8 @@
 function turnoutLine([registered,ballots,estimated] = [], scope="") {
   if (!(registered>0) || ballots>registered) return '<div class="turnout">'+scope+'Turnout unavailable</div>';
   return '<div class="turnout">'+scope+(estimated?'Estimated turnout':'Turnout')+' <b>'+
-    (100*ballots/registered).toFixed(2)+'%</b> · '+Math.round(ballots).toLocaleString('en-US')+
-    ' ballots / '+Math.round(registered).toLocaleString('en-US')+' registered</div>';
+    (100*ballots/registered).toFixed(2)+'%</b> · '+
+    Math.round(registered).toLocaleString('en-US')+' registered voters</div>';
 }
 function aggregateTurnout(records, shares) {
   let reg=0, cast=0, estimated=false;
