@@ -1,7 +1,7 @@
 const statusBox=document.getElementById('loading');
 const files=new Map();
 async function readSection(key){
-  const response=await fetch('data/'+key+'.bin');
+  const response=await fetch('data/'+key+'.bin'+(key==='base'?'?v=lee-1':''));
   if(!response.ok)throw new Error(key+' '+response.status);
   return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
 }
